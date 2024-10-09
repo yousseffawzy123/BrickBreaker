@@ -13,6 +13,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.scene.image.Image;
 
 public class BreakOut extends Application {
 
@@ -95,8 +96,11 @@ public class BreakOut extends Application {
                                 ballYPos <= brickY + brickHeight) {
 
                             ballYSpeed = -ballYSpeed;
-                            bricks[i][j].setPresence(false);
-                            ;
+                            if (bricks[i][j].getColor() == 0) {
+                                bricks[i][j].setPresence(false);
+                            } else {
+                                bricks[i][j].setColor(bricks[i][j].getColor() - 1);
+                            }
                             score += 10;
                         }
                     }

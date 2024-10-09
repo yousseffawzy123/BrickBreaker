@@ -2,11 +2,11 @@ package org.openjfx;
 
 import javafx.scene.paint.Color;
 
-public class Bricks {
-    private int color;
-    private boolean presence;
+public class Bricks { // Class qui gère les bricks
+    private int color; // variable qui gère la couleur de la brick
+    private boolean presence; // gere la presence de la bricks
 
-    public Bricks(int color, boolean presence) {
+    public Bricks(int color, boolean presence) { // constructor
         this.color = color;
         this.presence = presence;
     }
@@ -19,7 +19,15 @@ public class Bricks {
         this.presence = presence;
     }
 
-    public Color bricksColor() {
+    public int getColor() {
+        return color;
+    }
+
+    public void setColor(int color) {
+        this.color = color;
+    }
+
+    public Color bricksColor() { // renvoie une instance de Color selon la variable color de l'instance
         switch (this.color) {
 
             case 0:
@@ -33,7 +41,7 @@ public class Bricks {
             case 4:
                 return Color.DARKRED;
             case 5:
-                return Color.GREY;
+                return Color.GREY; // brick incassable
             default:
                 return Color.WHITE;
         }
