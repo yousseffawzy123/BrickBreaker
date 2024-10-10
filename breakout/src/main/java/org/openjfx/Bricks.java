@@ -6,18 +6,18 @@ import javafx.scene.image.Image;
 public class Bricks { // Class qui gère les bricks
     private int color; // variable qui gère la couleur de la brick
     private boolean presence; // gere la presence de la bricks
-    private static Image dirt = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\dirt.jfif"); // texture de la brick dirt
-    private static Image bois = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\bois.jfif"); // texture de la brick bois
+    private static Image jauneClaire = new Image(
+            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\jauneClaire.png"); // texture de la brick jaune claire
+    private static Image jaune = new Image(
+            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\jaune.png"); // texture de la brick jaune
+    private static Image orange = new Image(
+            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\orange.png"); // texture de la brick orange
+    private static Image rouge = new Image(
+            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\rouge.png"); // texture de la brick deepslate
+    private static Image darkred = new Image(
+            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\darkred.png"); // texture de la brick darkred
     private static Image pierre = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\pierre.jfif"); // texture de la brick pierre
-    private static Image deepslate = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\deepslate.png"); // texture de la brick deepslate
-    private static Image obsidian = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\obisdian.jfif"); // texture de la brick obsidian
-    private static Image bedrock = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\bedrock.png"); // texture de la brick bedrock
+                "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\pierre.png"); // texture de la brick pierre, incassable
     private static Image blanc= new Image(
             "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\default.jfif");
 
@@ -49,15 +49,15 @@ public class Bricks { // Class qui gère les bricks
                         
 
             case 0:  
-                return Bricks.dirt;
+                return Bricks.jauneClaire;
             case 1:  
-                return Bricks.bois;
+                return Bricks.jaune;
             case 2:
-                return Bricks.pierre;
+                return Bricks.orange;
             case 3:    
-                return Bricks.deepslate;
+                return Bricks.rouge;
             case 4:
-                return Bricks.obsidian;
+                return Bricks.darkred;
             case 5:
                 return Bricks.pierre;
             default:
