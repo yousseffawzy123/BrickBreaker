@@ -25,8 +25,9 @@ public class BreakOut extends Application {
     private double racketYPos = height - 40;
     private double ballXPos = width / 2; // ball at the center at game start
     private double ballYPos = height / 2;
-    private int ballYSpeed = 1;
-    private int ballXSpeed = 1;
+    private int score = 0;
+    private int ballYSpeed = 1 + score / 10;
+    private int ballXSpeed = 1 + score / 10;
     private int ballSize = 10;
     private boolean gameStarted = false;
     private final int brickRows = 5;
@@ -34,8 +35,9 @@ public class BreakOut extends Application {
     private final double brickWidth = 80;
     private final double brickHeight = 20;
     private Bricks[][] bricks = new Bricks[brickRows][brickCols];
-    private int score = 0;
     private Random random = new Random();
+    private Image pierre = new Image(
+            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\pierre.jfif");
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -79,11 +81,11 @@ public class BreakOut extends Application {
                     if (bricks[i][j].getPresence()) {
                         double brickX = j * (brickWidth + 5);
                         double brickY = i * (brickHeight + 5);
-                        gc.setFill(bricks[i][j].bricksColor());
-                        gc.fillRect(brickX, brickY, brickWidth, brickHeight);
+                        gc.drawImage(bricks[i][j].bricksImage(), brickX, brickY, brickWidth, brickHeight);
                     }
                 }
             }
+
             for (int i = 0; i < brickRows; i++) {
                 for (int j = 0; j < brickCols; j++) {
                     if (bricks[i][j].getPresence()) {
@@ -96,12 +98,14 @@ public class BreakOut extends Application {
                                 ballYPos <= brickY + brickHeight) {
 
                             ballYSpeed = -ballYSpeed;
-                            if (bricks[i][j].getColor() == 0) {
-                                bricks[i][j].setPresence(false);
-                            } else {
-                                bricks[i][j].setColor(bricks[i][j].getColor() - 1);
+                            if (bricks[i][j].getColor() != 5) { // vérifie si la brick est incassable
+                                if (bricks[i][j].getColor() == 0) { // vérifie si la brick dois se cassée
+                                    bricks[i][j].setPresence(false); // fais disparaître la brick se
+                                } else {
+                                    bricks[i][j].setColor(bricks[i][j].getColor() - 1); // diminue le niveau de la brick
+                                }
+                                score += 10;
                             }
-                            score += 10;
                         }
                     }
                 }
