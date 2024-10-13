@@ -14,6 +14,9 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.image.Image;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
+import java.io.File;
 
 public class BreakOut extends Application {
 
@@ -36,8 +39,9 @@ public class BreakOut extends Application {
     private final double brickHeight = 20;
     private Bricks[][] bricks = new Bricks[brickRows][brickCols];
     private Random random = new Random();
-    private Image pierre = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\pierre.jfif");
+    private Media brickCasse = new Media(new File("C:\\Users\\ouame\\Documents\\Université\\L2\\Prépro\\projet-pro-casse-brique-2024-25\\breakout\\sons\\brickbreak.mp3").toURI().toString()); // variable pour jouer un bruitage
+    private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
+
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -101,6 +105,8 @@ public class BreakOut extends Application {
                             if (bricks[i][j].getColor() != 5) { // vérifie si la brick est incassable
                                 if (bricks[i][j].getColor() == 0) { // vérifie si la brick dois se cassée
                                     bricks[i][j].setPresence(false); // fais disparaître la brick se
+                                    brickCassePlayer.seek(brickCassePlayer.getStartTime()); //revenir au debut du son
+                                    brickCassePlayer.play();  //jouer le son de la brique qui se casse
                                 } else {
                                     bricks[i][j].setColor(bricks[i][j].getColor() - 1); // diminue le niveau de la brick
                                 }
