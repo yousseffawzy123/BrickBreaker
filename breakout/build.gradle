@@ -1,22 +1,21 @@
 plugins {
     id 'application'
-    id 'org.openjfx.javafxplugin' version '0.1.0'
+    id 'java'
 }
 
 repositories {
     mavenCentral()
 }
 
-javafx {
-<<<<<<< HEAD
-    version = "21" // Ou changez-le à "17" si c'est la version que vous souhaitez utiliser
-    modules = [ 'javafx.controls', 'javafx.fxml' ]
-=======
-    version = "21"
-    modules = [ 'javafx.controls', 'javafx.fxml', 'javafx.media' ]
->>>>>>> 68918c275a3c8a5679e2f5ca8d8fadbf30461be2
+dependencies {
+    implementation 'org.openjfx:javafx-controls:19.0.0'
 }
 
 application {
     mainClass = 'org.openjfx.BreakOut'
+}
+
+javafx {
+    version = "19.0.0"
+    modules = [ 'javafx.controls' ]
 }
