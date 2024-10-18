@@ -8,8 +8,13 @@ repositories {
 }
 
 javafx {
+<<<<<<< HEAD
     version = "21" // Ou changez-le à "17" si c'est la version que vous souhaitez utiliser
     modules = [ 'javafx.controls', 'javafx.fxml' ]
+=======
+    version = "21"
+    modules = [ 'javafx.controls', 'javafx.fxml', 'javafx.media' ]
+>>>>>>> 68918c275a3c8a5679e2f5ca8d8fadbf30461be2
 }
 
 application {
