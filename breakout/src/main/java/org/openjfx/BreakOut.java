@@ -116,6 +116,35 @@ public class BreakOut extends Application {
                     }
                 }
             }
+
+            if (ballXPos <= 0 || ballXPos >= width - ballSize) {
+                ballXSpeed = -ballXSpeed; // Rebond horizontal
+            }
+
+            if (ballYPos <= 0) {
+                ballYSpeed = -ballYSpeed; // Rebond vertical en haut de l'écran
+            }
+
+            if (ballYPos > height) {
+                gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
+            }
+            // collision raquette
+            if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
+                    ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
+                    ballXPos <= racketXPos + racketWidth / 2) {
+
+                ballYSpeed = -ballYSpeed; // Rebond de la balle
+            }
+            if (ballYPos > racketYPos) {
+                gameStarted = false;
+                for (int i = 0; i < brickRows; i++) {
+                    for (int j = 0; j < brickCols; j++) {
+                        bricks[i][j] = new Bricks(random.nextInt(6), true); // Toutes les briques sont présentes au
+                                                                            // début
+                    }
+                }
+                score = 0;
+            }
         } else {
             gc.setStroke(Color.WHITE);
             gc.setTextAlign(TextAlignment.CENTER);
