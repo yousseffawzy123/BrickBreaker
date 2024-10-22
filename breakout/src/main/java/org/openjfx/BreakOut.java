@@ -7,6 +7,7 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -20,6 +21,7 @@ import java.io.File;
 
 public class BreakOut extends Application {
 
+    private boolean isPaused = false; // Variable pour l'état de pause
     private static final int width = 1024;
     private static final int height = 768;
     private int racketWidth = 50; // largeur raquette
@@ -41,34 +43,47 @@ public class BreakOut extends Application {
     private Random random = new Random();
     private Image backgroundImage; // Image de fond pour chaque niveau
     private int currentLevel = 1; // Niveau actuel, commence par le niveau 1
-    // private Media brickCasse = new Media(new File(
-    // "C:\\Users\\ouame\\Documents\\Université\\L2\\Prépro\\projet-pro-casse-brique-2024-25\\breakout\\sons\\brickbreak.mp3").toURI().toString());
-    // // variable pour jouer un bruitage
-    // private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
 
     @Override
     public void start(Stage stage) throws Exception {
-        currentLevel = 1; // Commencer au niveau 1
-        loadBackgroundImage(currentLevel); // Charger l'image du premier niveau
+        currentLevel = 1;
+        loadBackgroundImage(currentLevel);
 
         Canvas canvas = new Canvas(width, height);
         GraphicsContext gc = canvas.getGraphicsContext2D();
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
         tl.setCycleCount(Timeline.INDEFINITE);
         canvas.setOnMouseMoved(e -> racketXPos = e.getX());
-        canvas.setOnMouseClicked(e -> gameStarted = true);
+        canvas.setOnMouseClicked(e -> {
+            if (!isPaused) {
+                gameStarted = true; // Démarrer le jeu si pas en pause
+            }
+        });
+
+        // Créer le bouton de pause et sa position
+        Button pauseButton = new Button("Pause");
+        pauseButton.setLayoutX(width - 110);
+        pauseButton.setLayoutY(height - 60);
+        pauseButton.setOnAction(e -> togglePause()); // Appeler la méthode pour mettre en pause
+
+        StackPane root = new StackPane(canvas, pauseButton);
         stage.setWidth(width);
         stage.setHeight(height);
         stage.setTitle("Breakout");
-        stage.setScene(new Scene(new StackPane(canvas)));
+        stage.setScene(new Scene(root));
+
         for (int i = 0; i < brickRows; i++) {
             for (int j = 0; j < brickCols; j++) {
-                bricks[i][j] = new Bricks(random.nextInt(6), true); // Toutes les briques sont présentes au début
+                bricks[i][j] = new Bricks(random.nextInt(6), true);
             }
         }
 
         stage.show();
         tl.play();
+    }
+
+    private void togglePause() {
+        isPaused = !isPaused; // Bascule l'état de pause
     }
 
     // pour choisir l'mage sleon le niveau
@@ -100,81 +115,84 @@ public class BreakOut extends Application {
         // Dessiner l'image de fond
         gc.drawImage(backgroundImage, 0, 0, width, height); // pour mon image de fond
         gc.setFill(Color.BLACK);
-        // gc.fillRect(0, 0, width, height); ca me fait le fond noir
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(25));
         gc.setFill(Color.WHITE);
 
         if (gameStarted) {
-            gc.fillText("Score: " + score, width / 2, height / 2);
-            ballXPos += ballXSpeed;
-            ballYPos += ballYSpeed;
-            gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
-            // collision mur
-            for (int i = 0; i < brickRows; i++) {
-                for (int j = 0; j < brickCols; j++) {
-                    if (bricks[i][j].getPresence()) {
-                        double brickX = j * (brickWidth + 5);
-                        double brickY = i * (brickHeight + 5);
-                        gc.drawImage(bricks[i][j].bricksImage(), brickX, brickY, brickWidth, brickHeight);
+            if (!isPaused) { // Vérifiez si le jeu n'est pas en pause
+                gc.fillText("Score: " + score, width / 2, height / 2);
+                ballXPos += ballXSpeed;
+                ballYPos += ballYSpeed;
+                gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
+                // collision mur
+                for (int i = 0; i < brickRows; i++) {
+                    for (int j = 0; j < brickCols; j++) {
+                        if (bricks[i][j].getPresence()) {
+                            double brickX = j * (brickWidth + 5);
+                            double brickY = i * (brickHeight + 5);
+                            gc.drawImage(bricks[i][j].bricksImage(), brickX, brickY, brickWidth, brickHeight);
+                        }
                     }
                 }
-            }
 
-            for (int i = 0; i < brickRows; i++) {
-                for (int j = 0; j < brickCols; j++) {
-                    if (bricks[i][j].getPresence()) {
-                        double brickX = j * (brickWidth + 5);
-                        double brickY = i * (brickHeight + 5);
+                for (int i = 0; i < brickRows; i++) {
+                    for (int j = 0; j < brickCols; j++) {
+                        if (bricks[i][j].getPresence()) {
+                            double brickX = j * (brickWidth + 5);
+                            double brickY = i * (brickHeight + 5);
 
-                        if (ballXPos + ballSize >= brickX &&
-                                ballXPos <= brickX + brickWidth &&
-                                ballYPos + ballSize >= brickY &&
-                                ballYPos <= brickY + brickHeight) {
-                            ballYSpeed *= -1;
-                            if (bricks[i][j].getColor() != 5) { // vérifie si la brick est incassable
-                                if (bricks[i][j].getColor() == 0) { // vérifie si la brick doit se casser
-                                    bricks[i][j].setPresence(false); // fais disparaître la brick
-                                    // brickCassePlayer.seek(brickCassePlayer.getStartTime()); // revenir au début
-                                    // du son
-                                    // brickCassePlayer.play(); // jouer le son de la brique qui se casse
-                                } else {
-                                    bricks[i][j].setColor(bricks[i][j].getColor() - 1); // diminue le niveau de la brick
+                            if (ballXPos + ballSize >= brickX &&
+                                    ballXPos <= brickX + brickWidth &&
+                                    ballYPos + ballSize >= brickY &&
+                                    ballYPos <= brickY + brickHeight) {
+                                ballYSpeed *= -1;
+                                if (bricks[i][j].getColor() != 5) { // vérifie si la brick est incassable
+                                    if (bricks[i][j].getColor() == 0) { // vérifie si la brick doit se casser
+                                        bricks[i][j].setPresence(false); // fais disparaître la brick
+                                    } else {
+                                        bricks[i][j].setColor(bricks[i][j].getColor() - 1); // diminue le niveau de la
+                                                                                            // brick
+                                    }
+                                    score += 10;
                                 }
-                                score += 10;
                             }
                         }
                     }
                 }
-            }
 
-            if (ballXPos <= 0 || ballXPos >= width - ballSize) {
-                ballXSpeed = -ballXSpeed; // Rebond horizontal
-            }
-
-            if (ballYPos <= 0) {
-                ballYSpeed = -ballYSpeed; // Rebond vertical en haut de l'écran
-            }
-
-            if (ballYPos > height) {
-                gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
-            }
-            // collision raquette
-            if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
-                    ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
-                    ballXPos <= racketXPos + racketWidth / 2) {
-
-                ballYSpeed = -ballYSpeed; // Rebond de la balle
-            }
-            if (ballYPos > racketYPos) {
-                gameStarted = false;
-                for (int i = 0; i < brickRows; i++) {
-                    for (int j = 0; j < brickCols; j++) {
-                        bricks[i][j] = new Bricks(random.nextInt(6), true); // Toutes les briques sont présentes au
-                                                                            // début
-                    }
+                if (ballXPos <= 0 || ballXPos >= width - ballSize) {
+                    ballXSpeed = -ballXSpeed; // Rebond horizontal
                 }
-                score = 0;
+
+                if (ballYPos <= 0) {
+                    ballYSpeed = -ballYSpeed; // Rebond vertical en haut de l'écran
+                }
+
+                if (ballYPos > height) {
+                    gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
+                }
+                // collision raquette
+                if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
+                        ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
+                        ballXPos <= racketXPos + racketWidth / 2) {
+
+                    ballYSpeed = -ballYSpeed; // Rebond de la balle
+                }
+                if (ballYPos > racketYPos) {
+                    gameStarted = false;
+                    for (int i = 0; i < brickRows; i++) {
+                        for (int j = 0; j < brickCols; j++) {
+                            bricks[i][j] = new Bricks(random.nextInt(6), true); // Toutes les briques sont présentes au
+                                                                                // début
+                        }
+                    }
+                    score = 0;
+                }
+            } else {
+                gc.setStroke(Color.WHITE);
+                gc.setTextAlign(TextAlignment.CENTER);
+                gc.strokeText("Jeu en pause. Cliquez pour reprendre.", width / 2, height / 2);
             }
         } else {
             gc.setStroke(Color.WHITE);
