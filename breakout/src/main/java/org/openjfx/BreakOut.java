@@ -208,4 +208,33 @@ public class BreakOut extends Application {
         launch();
     }
 
+    // la balle aura une vitesse differente selon les niveaux
+    private double getBallSpeed(int level) {
+        switch (level) {
+            case 1:
+                return 1.25;
+            case 2:
+                return 1.75;
+            case 3:
+                return 2.25;
+            case 4:
+                return 2.75;
+            case 5:
+                return 3.25;
+            case 6:
+                return 3.75;
+            case 7:
+                return 4.25;
+            case 8:
+                return 4.75;
+            case 9:
+                return 5.25;
+            case 10:
+                return 5.75;
+
+            default:
+                return 1.25; // Vitesse par défaut
+        }
+    }
+
 }
