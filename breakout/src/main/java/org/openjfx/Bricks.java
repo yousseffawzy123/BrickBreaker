@@ -1,87 +1,68 @@
 package org.openjfx;
 
-import javafx.scene.paint.Color;
 import javafx.scene.image.Image;
 
-public class Bricks { // Class qui gère les bricks
-    private int color; // variable qui gère la couleur de la brick
-    private boolean presence; // gere la presence de la bricks
-    private static Image jauneClaire = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\jauneClaire.png"); // texture de la brick jaune claire
-    private static Image jaune = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\jaune.png"); // texture de la brick jaune
-    private static Image orange = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\orange.png"); // texture de la brick orange
-    private static Image rouge = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\rouge.png"); // texture de la brick deepslate
-    private static Image darkred = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\darkred.png"); // texture de la brick darkred
-    private static Image pierre = new Image(
-                "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\pierre.png"); // texture de la brick pierre, incassable
-    private static Image blanc= new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\default.jfif");
+public class Bricks {
+    private int colorLevel; // Niveau de "dureté" de la brique
+    private boolean isPresent; // Indique si la brique est toujours présente
+    private static final Image[] BRICK_IMAGES = {
+            new Image("file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/darkred.png"),
+            new Image(
+                    "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/default.jfif"),
+            new Image("file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/jaune.png"),
+            new Image(
+                    "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/jauneClaire.png"),
+            new Image("file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/pierre.png"),
+            new Image("file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/orange.png"),
+            new Image("file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/rouge.png"),
 
-    public Bricks(int color, boolean presence) { // constructeur qui assigne une couleur et une image selon le niveau
-                                                 // int color
-        this.presence = presence;
-        this.color = color;
+    };
+
+    public Bricks(int colorLevel, boolean isPresent) {
+        this.colorLevel = colorLevel;
+        this.isPresent = isPresent;
     }
 
+    // Retourne l'image correspondant au niveau de couleur de la brique
+
+    // Retourne si la brique est présente ou non
     public boolean getPresence() {
-        return presence;
+        return isPresent;
     }
 
-    public void setPresence(boolean presence) {
-        this.presence = presence;
+    // Définit si la brique est présente ou non
+    public void setPresence(boolean isPresent) {
+        this.isPresent = isPresent;
     }
 
+    // Retourne le niveau de couleur de la brique
     public int getColor() {
-        return color;
+        return colorLevel;
     }
 
-    public void setColor(int color) {
-        this.color = color;
-
+    // Définit le niveau de couleur de la brique
+    public void setColor(int colorLevel) {
+        this.colorLevel = colorLevel;
     }
 
     public Image bricksImage() { // renvoie une instance d'Image selon la variable color de l'instance
-        switch (this.color) {
-                        
-
-            case 0:  
-                return Bricks.jauneClaire;
-            case 1:  
-                return Bricks.jaune;
-            case 2:
-                return Bricks.orange;
-            case 3:    
-                return Bricks.rouge;
-            case 4:
-                return Bricks.darkred;
-            case 5:
-                return Bricks.pierre;
-            default:
-                return Bricks.blanc;
-        }
-    }
-
-    public Color bricksColor() { // renvoieu une insantce de Color selon la variable color
-        switch (this.color) {
+        switch (this.colorLevel) {
 
             case 0:
-                return Color.LIGHTGOLDENRODYELLOW;
+                return Bricks.BRICK_IMAGES[3];
             case 1:
-                return Color.YELLOW;
+                return Bricks.BRICK_IMAGES[2];
             case 2:
-                return Color.ORANGE;
+                return Bricks.BRICK_IMAGES[5];
             case 3:
-                return Color.RED;
+                return Bricks.BRICK_IMAGES[6];
             case 4:
-                return Color.DARKRED;
+                return Bricks.BRICK_IMAGES[0];
             case 5:
-                return Color.GREY; // brick incassable
+                return Bricks.BRICK_IMAGES[4];
             default:
-                return Color.WHITE;
+                return Bricks.BRICK_IMAGES[1];
         }
     }
+
 }

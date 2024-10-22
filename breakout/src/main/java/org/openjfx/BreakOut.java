@@ -14,8 +14,8 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.image.Image;
-import javafx.scene.media.Media;
-import javafx.scene.media.MediaPlayer;
+//import javafx.scene.media.Media;
+//import javafx.scene.media.MediaPlayer;
 import java.io.File;
 
 public class BreakOut extends Application {
@@ -29,8 +29,8 @@ public class BreakOut extends Application {
     private double ballXPos = width / 2; // ball at the center at game start
     private double ballYPos = height / 2;
     private int score = 0;
-    private int ballYSpeed = 1 + score / 10;
-    private int ballXSpeed = 1 + score / 10;
+    private double ballYSpeed = 1.25 + score / 10;
+    private double ballXSpeed = 1.25 + score / 10;
     private int ballSize = 10;
     private boolean gameStarted = false;
     private final int brickRows = 5;// rangee de brique
@@ -39,13 +39,17 @@ public class BreakOut extends Application {
     private final double brickHeight = 20;
     private Bricks[][] bricks = new Bricks[brickRows][brickCols];
     private Random random = new Random();
-    private Media brickCasse = new Media(new File(
-            "C:\\Users\\ouame\\Documents\\Université\\L2\\Prépro\\projet-pro-casse-brique-2024-25\\breakout\\sons\\brickbreak.mp3")
-            .toURI().toString()); // variable pour jouer un bruitage
-    private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
+    private Image backgroundImage; // Image de fond pour chaque niveau
+    private int currentLevel = 1; // Niveau actuel, commence par le niveau 1
+    // private Media brickCasse = new Media(new File(
+    // "C:\\Users\\ouame\\Documents\\Université\\L2\\Prépro\\projet-pro-casse-brique-2024-25\\breakout\\sons\\brickbreak.mp3").toURI().toString());
+    // // variable pour jouer un bruitage
+    // private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
 
     @Override
     public void start(Stage stage) throws Exception {
+        currentLevel = 1; // Commencer au niveau 1
+        loadBackgroundImage(currentLevel); // Charger l'image du premier niveau
 
         Canvas canvas = new Canvas(width, height);
         GraphicsContext gc = canvas.getGraphicsContext2D();
@@ -67,10 +71,36 @@ public class BreakOut extends Application {
         tl.play();
     }
 
+    // pour choisir l'mage sleon le niveau
+    private void loadBackgroundImage(int level) {
+        System.out.println("Loading background image for level: " + level);
+        backgroundImage = new Image(
+                "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/niveau" + level
+                        + ".jpg");
+    }
+
+    // passer le niveau si toute les briques sont casse
+    private boolean toutesLesBriquesCassees() {
+        for (int i = 0; i < brickRows; i++) {
+            for (int j = 0; j < brickCols; j++) {
+                if (bricks[i][j].getPresence()) {
+                    return false; // Une brique est encore présente
+                }
+            }
+        }
+        currentLevel++;
+        if (currentLevel > 10) {
+            currentLevel = 1; // Reviens au niveau 1 si nécessaire
+        }
+        loadBackgroundImage(currentLevel);
+        return true; // Toutes les briques sont cassées
+    }
+
     private void run(GraphicsContext gc) {
-        // black background: TODO add better graphics using layers.
+        // Dessiner l'image de fond
+        gc.drawImage(backgroundImage, 0, 0, width, height); // pour mon image de fond
         gc.setFill(Color.BLACK);
-        gc.fillRect(0, 0, width, height);
+        // gc.fillRect(0, 0, width, height); ca me fait le fond noir
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(25));
         gc.setFill(Color.WHITE);
@@ -105,8 +135,9 @@ public class BreakOut extends Application {
                             if (bricks[i][j].getColor() != 5) { // vérifie si la brick est incassable
                                 if (bricks[i][j].getColor() == 0) { // vérifie si la brick doit se casser
                                     bricks[i][j].setPresence(false); // fais disparaître la brick
-                                    brickCassePlayer.seek(brickCassePlayer.getStartTime()); // revenir au début du son
-                                    brickCassePlayer.play(); // jouer le son de la brique qui se casse
+                                    // brickCassePlayer.seek(brickCassePlayer.getStartTime()); // revenir au début
+                                    // du son
+                                    // brickCassePlayer.play(); // jouer le son de la brique qui se casse
                                 } else {
                                     bricks[i][j].setColor(bricks[i][j].getColor() - 1); // diminue le niveau de la brick
                                 }
@@ -149,7 +180,10 @@ public class BreakOut extends Application {
             gc.setStroke(Color.WHITE);
             gc.setTextAlign(TextAlignment.CENTER);
             gc.strokeText("Cliquez pour démarrer", width / 2, height / 2);
+            ballXPos = width / 2;
+            ballYPos = height / 2;
         }
+        gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
     }
 
     public static void main(String[] args) {
