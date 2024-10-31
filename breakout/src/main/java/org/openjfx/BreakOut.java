@@ -45,6 +45,7 @@ public class BreakOut extends Application {
     private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
     private ListeNiveaux listNiv= new ListeNiveaux();
     private int niveau = random.nextInt(10);
+    private int vie = 2;
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -59,7 +60,7 @@ public class BreakOut extends Application {
         stage.setHeight(height);
         stage.setTitle("Breakout");
         stage.setScene(new Scene(new StackPane(canvas)));
-        bricks=listNiv.getNiveaux(niveau).getBricks();
+        bricks=listNiv.getNiveaux(0).getBricks();
         stage.show();
         tl.play();
     }
@@ -73,7 +74,8 @@ public class BreakOut extends Application {
         gc.setFill(Color.WHITE);
 
         if (gameStarted) {
-            gc.fillText("Score: " + score + niveau, width / 2, height / 2);
+            gc.fillText("Score: " + score, width / 2, height / 2);
+            gc.fillText("Vie restantes : "+(vie+1),100,height-50);
             ballXPos += ballXSpeed;
             ballYPos += ballYSpeed;
             gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
@@ -84,6 +86,7 @@ public class BreakOut extends Application {
                         double brickX = j * (brickWidth + 5);
                         double brickY = i * (brickHeight + 5);
                         gc.drawImage(bricks[i][j].bricksImage(), brickX, brickY, brickWidth, brickHeight);
+                        if(bricks[i][j].getVie()){gc.fillOval(brickX+brickWidth/2, brickY, 10, 10);}
                     }
                 }
             }
@@ -104,6 +107,7 @@ public class BreakOut extends Application {
                                     bricks[i][j].setPresence(false); // fais disparaître la brick
                                     brickCassePlayer.seek(brickCassePlayer.getStartTime()); // revenir au début du son
                                     brickCassePlayer.play(); // jouer le son de la brique qui se casse
+                                    if(bricks[i][j].getVie()){vie++;}
                                 } else {
                                     bricks[i][j].setColor(bricks[i][j].getColor() - 1); // diminue le niveau de la brick
                                 }
@@ -123,7 +127,14 @@ public class BreakOut extends Application {
             }
 
             if (ballYPos > height) {
+                if(vie>0){ // remets une balle s'il reste des vies
+                    ballXPos = width / 2; 
+                    ballYPos = height / 2;
+                    vie--;
+                }else{
                 gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
+                vie = 2;
+                }
             }
             // collision raquette
             if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
@@ -133,9 +144,16 @@ public class BreakOut extends Application {
                 ballYSpeed = -ballYSpeed; // Rebond de la balle
             }
             if (ballYPos > racketYPos) {
+                if(vie>0){ // remets une balle s'il reste des vies
+                    ballXPos = width / 2; 
+                    ballYPos = height / 2;
+                    vie--;
+                }else{
                 gameStarted = false;
                 listNiv.getNiveaux(niveau).genereBricks();
                 score = 0;
+                vie = 2;
+                }
             }
         } else {
             gc.setStroke(Color.WHITE);

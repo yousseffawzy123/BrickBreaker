@@ -2,10 +2,12 @@ package org.openjfx;
 
 import javafx.scene.paint.Color;
 import javafx.scene.image.Image;
+import java.util.Random;
 
 public class Bricks { // Class qui gère les bricks
     private int color; // variable qui gère la couleur de la brick
     private boolean presence; // gere la presence de la bricks
+    private boolean vie;
     private static Image jauneClaire = new Image(
             "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\jauneClaire.png"); // texture de la brick jaune claire
     private static Image jaune = new Image(
@@ -20,11 +22,15 @@ public class Bricks { // Class qui gère les bricks
                 "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\pierre.png"); // texture de la brick pierre, incassable
     private static Image blanc= new Image(
             "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\default.jfif");
+    private Random rand = new Random();
 
     public Bricks(int color, boolean presence) { // constructeur qui assigne une couleur et une image selon le niveau
                                                  // int color
         this.presence = presence;
         this.color = color;
+        if(rand.nextInt(20)==0){
+            this.vie=true;
+        }
     }
 
     public boolean getPresence() {
@@ -42,6 +48,10 @@ public class Bricks { // Class qui gère les bricks
     public void setColor(int color) {
         this.color = color;
 
+    }
+
+    public boolean getVie() {
+        return vie;
     }
 
     public Image bricksImage() { // renvoie une instance d'Image selon la variable color de l'instance
