@@ -6,21 +6,14 @@ import javafx.scene.image.Image;
 public class Bricks { // Class qui gère les bricks
     private int color; // variable qui gère la couleur de la brick
     private boolean presence; // gere la presence de la bricks
-    private static Image jauneClaire = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\jauneClaire.png"); // texture de la brick jaune claire
-    private static Image jaune = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\jaune.png"); // texture de la brick jaune
-    private static Image orange = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\orange.png"); // texture de la brick orange
-    private static Image rouge = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\rouge.png"); // texture de la brick deepslate
-    private static Image darkred = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\darkred.png"); // texture de la brick darkred
-    private static Image pierre = new Image(
-                "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\pierre.png"); // texture de la brick pierre, incassable
-    private static Image blanc= new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\default.jfif");
-
+    private static Image jauneClaire = new Image(Bricks.class.getResource("/images/jauneClaire.png").toString());
+    private static Image jaune = new Image(Bricks.class.getResource("/images/jaune.png").toString());
+    private static Image orange = new Image(Bricks.class.getResource("/images/orange.png").toString());
+    private static Image rouge = new Image(Bricks.class.getResource("/images/rouge.png").toString());
+    private static Image darkred = new Image(Bricks.class.getResource("/images/darkred.png").toString());
+    private static Image pierre = new Image(Bricks.class.getResource("/images/pierre.png").toString());
+    private static Image blanc = new Image(Bricks.class.getResource("/images/default.jfif").toString());
+    
     public Bricks(int color, boolean presence) { // constructeur qui assigne une couleur et une image selon le niveau
                                                  // int color
         this.presence = presence;
