@@ -137,6 +137,10 @@ public class BreakOut extends Application {
                 listNiv.getNiveaux(niveau).genereBricks();
                 score = 0;
             }
+
+            if (listNiv.getNiveaux(niveau).finished()) {
+
+            }
         } else {
             gc.setStroke(Color.WHITE);
             gc.setTextAlign(TextAlignment.CENTER);
