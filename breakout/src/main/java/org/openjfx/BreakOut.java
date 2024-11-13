@@ -43,7 +43,7 @@ public class BreakOut extends Application {
             "C:\\Users\\ouame\\Documents\\Université\\L2\\Prépro\\projet-pro-casse-brique-2024-25\\breakout\\sons\\brickbreak.mp3")
             .toURI().toString()); // variable pour jouer un bruitage
     private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
-    private ListeNiveaux listNiv= new ListeNiveaux();
+    private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
 
     @Override
@@ -59,7 +59,7 @@ public class BreakOut extends Application {
         stage.setHeight(height);
         stage.setTitle("Breakout");
         stage.setScene(new Scene(new StackPane(canvas)));
-        bricks=listNiv.getNiveaux(niveau).getBricks();
+        bricks = listNiv.getNiveaux(niveau).getBricks();
         stage.show();
         tl.play();
     }
@@ -73,7 +73,7 @@ public class BreakOut extends Application {
         gc.setFill(Color.WHITE);
 
         if (gameStarted) {
-            gc.fillText("Score: " + score + niveau, width / 2, height / 2);
+            gc.fillText("Score: " + score, width / 2, height / 2);
             ballXPos += ballXSpeed;
             ballYPos += ballYSpeed;
             gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
@@ -142,12 +142,11 @@ public class BreakOut extends Application {
             gc.setTextAlign(TextAlignment.CENTER);
             gc.strokeText("Cliquez pour démarrer", width / 2, height / 2);
             ballXPos = width / 2;
-			ballYPos = height / 2;
-		}
-		
-		gc.fillRect(racketXPos - racketWidth/2, racketYPos - racketHeight/2, racketWidth, racketHeight);
+            ballYPos = height / 2;
+        }
 
-        
+        gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
+
     }
 
     public static void main(String[] args) {
