@@ -41,8 +41,17 @@ public class BreakOut extends Application {
     private final double brickHeight = 20;
     private Bricks[][] bricks = new Bricks[brickRows][brickCols];
     private Random random = new Random();
+<<<<<<< HEAD
     private Image backgroundImage; // Image de fond pour chaque niveau
     private int currentLevel = 1; // Niveau actuel, commence par le niveau 1
+=======
+    private Media brickCasse = new Media(new File(
+            "C:\\Users\\ouame\\Documents\\Université\\L2\\Prépro\\projet-pro-casse-brique-2024-25\\breakout\\sons\\brickbreak.mp3")
+            .toURI().toString()); // variable pour jouer un bruitage
+    private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
+    private ListeNiveaux listNiv = new ListeNiveaux();
+    private int niveau = random.nextInt(10);
+>>>>>>> 22afef28445a55f3e4ae8bc143f1fafcec76f39c
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -70,6 +79,7 @@ public class BreakOut extends Application {
         stage.setWidth(width);
         stage.setHeight(height);
         stage.setTitle("Breakout");
+<<<<<<< HEAD
         stage.setScene(new Scene(root));
 
         for (int i = 0; i < brickRows; i++) {
@@ -78,6 +88,10 @@ public class BreakOut extends Application {
             }
         }
 
+=======
+        stage.setScene(new Scene(new StackPane(canvas)));
+        bricks = listNiv.getNiveaux(niveau).getBricks();
+>>>>>>> 22afef28445a55f3e4ae8bc143f1fafcec76f39c
         stage.show();
         tl.play();
     }
@@ -161,6 +175,7 @@ public class BreakOut extends Application {
                     }
                 }
 
+<<<<<<< HEAD
                 if (ballXPos <= 0 || ballXPos >= width - ballSize) {
                     ballXSpeed = -ballXSpeed; // Rebond horizontal
                 }
@@ -193,6 +208,34 @@ public class BreakOut extends Application {
                 gc.setStroke(Color.WHITE);
                 gc.setTextAlign(TextAlignment.CENTER);
                 gc.strokeText("Jeu en pause. Cliquez pour reprendre.", width / 2, height / 2);
+=======
+            if (ballXPos <= 0 || ballXPos >= width - ballSize) {
+                ballXSpeed = -ballXSpeed; // Rebond horizontal
+            }
+
+            if (ballYPos <= 0) {
+                ballYSpeed = -ballYSpeed; // Rebond vertical en haut de l'écran
+            }
+
+            if (ballYPos > height) {
+                gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
+            }
+            // collision raquette
+            if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
+                    ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
+                    ballXPos <= racketXPos + racketWidth / 2) {
+
+                ballYSpeed = -ballYSpeed; // Rebond de la balle
+            }
+            if (ballYPos > racketYPos) {
+                gameStarted = false;
+                listNiv.getNiveaux(niveau).genereBricks();
+                score = 0;
+>>>>>>> 22afef28445a55f3e4ae8bc143f1fafcec76f39c
+            }
+
+            if (listNiv.getNiveaux(niveau).finished()) {
+
             }
         } else {
             gc.setStroke(Color.WHITE);
@@ -201,7 +244,13 @@ public class BreakOut extends Application {
             ballXPos = width / 2;
             ballYPos = height / 2;
         }
+<<<<<<< HEAD
         gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
+=======
+
+        gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
+
+>>>>>>> 22afef28445a55f3e4ae8bc143f1fafcec76f39c
     }
 
     public static void main(String[] args) {
