@@ -44,8 +44,6 @@ public class BreakOut extends Application {
     private Random random = new Random();
     private final Image backgroundImage = new Image(
             "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/imagefond.jpg");
-
-    // Image("file:path_to_your_image.jpg");
     private int currentLevel = 1; // Niveau actuel, commence par le niveau 1
 
     private ListeNiveaux listNiv = new ListeNiveaux();
@@ -77,7 +75,7 @@ public class BreakOut extends Application {
         Button pauseButton = new Button("Pause");
         pauseButton.setLayoutX(width - 110);
         pauseButton.setLayoutY(height - 60);
-        pauseButton.setOnAction(e -> togglePause()); // Appeler la méthode pour mettre en pause
+        pauseButton.setOnAction(e -> togglePause()); // Appel la méthode pour mettre en pause
 
         StackPane root = new StackPane(canvas, pauseButton);
         stage.setWidth(width);
@@ -93,8 +91,6 @@ public class BreakOut extends Application {
         isPaused = !isPaused; // Bascule l'état de pause
     }
 
-    // pour choisir l'image selon le niveau
-
     // passer le niveau si toutes les briques sont cassées
     private boolean toutesLesBriquesCassees() {
         for (int i = 0; i < brickRows; i++) {
@@ -108,7 +104,7 @@ public class BreakOut extends Application {
         if (currentLevel > 10) {
             currentLevel = 1;
         }
-        return true; // Toutes les briques sont cassées
+        return true;
     }
 
     private void run(GraphicsContext gc) {
