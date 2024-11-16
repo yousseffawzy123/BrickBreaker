@@ -16,8 +16,6 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.image.Image;
-//import javafx.scene.media.Media;
-//import javafx.scene.media.MediaPlayer;
 
 import java.io.File;
 
@@ -77,6 +75,8 @@ public class BreakOut extends Application {
         pauseButton.setLayoutX(20); // 20px du côté gauche
         pauseButton.setLayoutY(height - 60); // 60px du bas
         pauseButton.setOnAction(e -> togglePause()); // Appel la méthode pour mettre en pause
+        pauseButton.setStyle(
+                "-fx-background-color: transparent; -fx-border-color: white; -fx-border-width: 2px; -fx-border-radius: 15px; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
 
         StackPane root = new StackPane(canvas, pauseButton);
         stage.setWidth(width);
