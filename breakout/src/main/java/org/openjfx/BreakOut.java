@@ -33,9 +33,9 @@ public class BreakOut extends Application {
     private double ballXPos = width / 2; // balle au centre au début du jeu
     private double ballYPos = height / 2;
     private int score = 0;
-    private double ballYSpeed = 1.25 + score / 10;
-    private double ballXSpeed = 1.25 + score / 10;
-    private int ballSize = 10;
+    private int ballSize = 15;
+    private double ballXSpeed;
+    private double ballYSpeed;
     private boolean gameStarted = false;
     private final int brickRows = 5; // rangée de briques
     private final int brickCols = 12; // colonne
@@ -87,6 +87,9 @@ public class BreakOut extends Application {
             gc.fillRect(0, 0, width, height);
         }
         currentLevel = 1;
+        // vitesse de depart de la balle
+        ballXSpeed = getBallSpeed(currentLevel);
+        ballYSpeed = getBallSpeed(currentLevel);
 
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
         tl.setCycleCount(Timeline.INDEFINITE);
@@ -96,24 +99,24 @@ public class BreakOut extends Application {
                 gameStarted = true; // Démarrer le jeu si pas en pause
             }
         });
-        // Création du chronomètre (Label)
+        // cree le chrono label
         Label chronoLabel = new Label();
         chronoLabel.setFont(Font.font(25));
         chronoLabel.setTextFill(Color.WHITE);
-        chronoLabel.setLayoutX(width / 2 - 50); // Centré horizontalement
-        chronoLabel.setLayoutY(50); // Un peu en haut de l'écran
+        chronoLabel.setLayoutX(width - 100);
+        chronoLabel.setLayoutY(height - 50);
 
-        // Démarrer le chronomètre
+        // dmr le chrono
         startChronometer(chronoLabel);
 
-        // Créer le bouton de pause et sa position
+        // cree le bouton pause et sa position
         Button pauseButton = new Button("Pause");
         pauseButton.setLayoutX(20); // 20px du côté gauche
         pauseButton.setLayoutY(height - 60); // 60px du bas
         pauseButton.setOnAction(e -> togglePause()); // Appel la méthode pour mettre en pause
         pauseButton.setStyle(
                 "-fx-background-color: transparent; -fx-border-color: white; -fx-border-width: 2px; -fx-border-radius: 15px; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
-        // Ajoute le label du chrono au StackPane
+        // ajt le label du chrono au StackPane
         StackPane root = new StackPane(canvas, pauseButton, chronoLabel);
         stage.setWidth(width);
         stage.setHeight(height);
@@ -254,6 +257,8 @@ public class BreakOut extends Application {
             if (currentLevel > 10) {
                 currentLevel = 1;
             }
+            ballXSpeed = getBallSpeed(currentLevel);
+            ballYSpeed = getBallSpeed(currentLevel);
 
             for (int i = 0; i < brickRows; i++) {
                 for (int j = 0; j < brickCols; j++) {
@@ -263,8 +268,7 @@ public class BreakOut extends Application {
 
             ballXPos = width / 2;
             ballYPos = height / 2;
-            ballXSpeed = 1.25 + score / 10;
-            ballYSpeed = 1.25 + score / 10;
+
             score += 50;
         }
     }
@@ -277,27 +281,27 @@ public class BreakOut extends Application {
     private double getBallSpeed(int level) {
         switch (level) {
             case 1:
-                return 1.25;
+                return 2;
             case 2:
-                return 1.75;
+                return 2.20;
             case 3:
-                return 2.25;
+                return 2.55;
             case 4:
                 return 2.75;
             case 5:
-                return 3.25;
+                return 3;
             case 6:
-                return 3.75;
+                return 3.25;
             case 7:
-                return 4.25;
+                return 3.25;
             case 8:
-                return 4.75;
+                return 3.75;
             case 9:
-                return 5.25;
+                return 3.75;
             case 10:
-                return 5.75;
+                return 4;
             default:
-                return 1.25;
+                return 1.75;
         }
     }
 }
