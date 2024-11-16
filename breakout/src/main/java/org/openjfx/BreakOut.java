@@ -8,6 +8,7 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
@@ -16,6 +17,7 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.image.Image;
+import javafx.util.Duration; // pour le chrono
 
 import java.io.File;
 
@@ -44,9 +46,34 @@ public class BreakOut extends Application {
     private final Image backgroundImage = new Image(
             "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/imagefond.jpg");
     private int currentLevel = 1; // Niveau actuel, commence par le niveau 1
+    private int timeLeft = 300; // pour le chrono ca fais 3min
 
     private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
+
+    // LE CHRONO
+    public void startChronometer(Label chronoLabel) {
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.seconds(1), event -> {
+                    timeLeft--;// maj du temps qui rest
+                    updateChrono(chronoLabel); // maj affichage du chrono
+                }));
+        timeline.setCycleCount(Timeline.INDEFINITE); // Répéter indéfiniment
+        timeline.play(); // dmr le chronomètre
+    }
+
+    public void updateChrono(Label chronoLabel) {
+        int minutes = timeLeft / 60;
+        int seconds = timeLeft % 60;
+
+        // Affichage du temps restant
+        String timeString = String.format("%02d:%02d", minutes, seconds);
+        chronoLabel.setText(timeString); // Met à jour le label avec le chrono
+        if (timeLeft <= 0) {
+            gameStarted = false; // Arrête le jeu lorsque le temps est écoulé
+            chronoLabel.setText("Game Over");//
+        }
+    }
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -69,6 +96,15 @@ public class BreakOut extends Application {
                 gameStarted = true; // Démarrer le jeu si pas en pause
             }
         });
+        // Création du chronomètre (Label)
+        Label chronoLabel = new Label();
+        chronoLabel.setFont(Font.font(25));
+        chronoLabel.setTextFill(Color.WHITE);
+        chronoLabel.setLayoutX(width / 2 - 50); // Centré horizontalement
+        chronoLabel.setLayoutY(50); // Un peu en haut de l'écran
+
+        // Démarrer le chronomètre
+        startChronometer(chronoLabel);
 
         // Créer le bouton de pause et sa position
         Button pauseButton = new Button("Pause");
@@ -77,8 +113,8 @@ public class BreakOut extends Application {
         pauseButton.setOnAction(e -> togglePause()); // Appel la méthode pour mettre en pause
         pauseButton.setStyle(
                 "-fx-background-color: transparent; -fx-border-color: white; -fx-border-width: 2px; -fx-border-radius: 15px; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
-
-        StackPane root = new StackPane(canvas, pauseButton);
+        // Ajoute le label du chrono au StackPane
+        StackPane root = new StackPane(canvas, pauseButton, chronoLabel);
         stage.setWidth(width);
         stage.setHeight(height);
         stage.setTitle("Breakout");
@@ -86,6 +122,7 @@ public class BreakOut extends Application {
         bricks = listNiv.getNiveaux(niveau).getBricks();
         stage.show();
         tl.play();
+
     }
 
     private void togglePause() {
