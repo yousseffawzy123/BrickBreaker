@@ -8,6 +8,7 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -73,8 +74,8 @@ public class BreakOut extends Application {
 
         // Créer le bouton de pause et sa position
         Button pauseButton = new Button("Pause");
-        pauseButton.setLayoutX(width - 110);
-        pauseButton.setLayoutY(height - 60);
+        pauseButton.setLayoutX(20); // 20px du côté gauche
+        pauseButton.setLayoutY(height - 60); // 60px du bas
         pauseButton.setOnAction(e -> togglePause()); // Appel la méthode pour mettre en pause
 
         StackPane root = new StackPane(canvas, pauseButton);
@@ -117,7 +118,7 @@ public class BreakOut extends Application {
 
         if (gameStarted) {
             if (!isPaused) { // Vérifiez si le jeu n'est pas en pause
-                gc.fillText("Score: " + score, width / 2, height / 2);
+                gc.fillText("Score: " + score, 50, height - 30);
                 ballXPos += ballXSpeed;
                 ballYPos += ballYSpeed;
                 gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
