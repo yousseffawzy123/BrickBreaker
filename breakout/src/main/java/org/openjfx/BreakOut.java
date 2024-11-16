@@ -17,6 +17,7 @@ import javafx.util.Duration;
 import javafx.scene.image.Image;
 //import javafx.scene.media.Media;
 //import javafx.scene.media.MediaPlayer;
+
 import java.io.File;
 
 public class BreakOut extends Application {
@@ -28,38 +29,41 @@ public class BreakOut extends Application {
     private int racketHeight = 10; // longueur de la raquette
     private double racketXPos = width / 2.;
     private double racketYPos = height - 40;
-    private double ballXPos = width / 2; // ball at the center at game start
+    private double ballXPos = width / 2; // balle au centre au début du jeu
     private double ballYPos = height / 2;
     private int score = 0;
     private double ballYSpeed = 1.25 + score / 10;
     private double ballXSpeed = 1.25 + score / 10;
     private int ballSize = 10;
     private boolean gameStarted = false;
-    private final int brickRows = 5;// rangee de brique
+    private final int brickRows = 5; // rangée de briques
     private final int brickCols = 12; // colonne
     private final double brickWidth = 80;
     private final double brickHeight = 20;
     private Bricks[][] bricks = new Bricks[brickRows][brickCols];
     private Random random = new Random();
-<<<<<<< HEAD
-    private Image backgroundImage; // Image de fond pour chaque niveau
+    private final Image backgroundImage = new Image(
+            "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/imagefond.jpg");
+
+    // Image("file:path_to_your_image.jpg");
     private int currentLevel = 1; // Niveau actuel, commence par le niveau 1
-=======
-    private Media brickCasse = new Media(new File(
-            "C:\\Users\\ouame\\Documents\\Université\\L2\\Prépro\\projet-pro-casse-brique-2024-25\\breakout\\sons\\brickbreak.mp3")
-            .toURI().toString()); // variable pour jouer un bruitage
-    private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
+
     private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
->>>>>>> 22afef28445a55f3e4ae8bc143f1fafcec76f39c
 
     @Override
     public void start(Stage stage) throws Exception {
-        currentLevel = 1;
-        loadBackgroundImage(currentLevel);
-
         Canvas canvas = new Canvas(width, height);
         GraphicsContext gc = canvas.getGraphicsContext2D();
+        if (backgroundImage == null) {
+            System.out.println("Image non chargée !");
+            return; // je sors du jeu si ya pas d'image
+        } else {
+            gc.setFill(Color.BLACK); // Sinon, fond noir
+            gc.fillRect(0, 0, width, height);
+        }
+        currentLevel = 1;
+
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
         tl.setCycleCount(Timeline.INDEFINITE);
         canvas.setOnMouseMoved(e -> racketXPos = e.getX());
@@ -79,19 +83,8 @@ public class BreakOut extends Application {
         stage.setWidth(width);
         stage.setHeight(height);
         stage.setTitle("Breakout");
-<<<<<<< HEAD
         stage.setScene(new Scene(root));
-
-        for (int i = 0; i < brickRows; i++) {
-            for (int j = 0; j < brickCols; j++) {
-                bricks[i][j] = new Bricks(random.nextInt(6), true);
-            }
-        }
-
-=======
-        stage.setScene(new Scene(new StackPane(canvas)));
         bricks = listNiv.getNiveaux(niveau).getBricks();
->>>>>>> 22afef28445a55f3e4ae8bc143f1fafcec76f39c
         stage.show();
         tl.play();
     }
@@ -100,33 +93,26 @@ public class BreakOut extends Application {
         isPaused = !isPaused; // Bascule l'état de pause
     }
 
-    // pour choisir l'mage sleon le niveau
-    private void loadBackgroundImage(int level) {
-        System.out.println("Loading background image for level: " + level);
-        backgroundImage = new Image(
-                "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/niveau" + level
-                        + ".jpg");
-    }
+    // pour choisir l'image selon le niveau
 
-    // passer le niveau si toute les briques sont casse
+    // passer le niveau si toutes les briques sont cassées
     private boolean toutesLesBriquesCassees() {
         for (int i = 0; i < brickRows; i++) {
             for (int j = 0; j < brickCols; j++) {
                 if (bricks[i][j].getPresence()) {
-                    return false; // Une brique est encore présente
+                    return false;
                 }
             }
         }
         currentLevel++;
         if (currentLevel > 10) {
-            currentLevel = 1; // Reviens au niveau 1 si nécessaire
+            currentLevel = 1;
         }
-        loadBackgroundImage(currentLevel);
         return true; // Toutes les briques sont cassées
     }
 
     private void run(GraphicsContext gc) {
-        // Dessiner l'image de fond
+
         gc.drawImage(backgroundImage, 0, 0, width, height); // pour mon image de fond
         gc.setFill(Color.BLACK);
         gc.setFill(Color.WHITE);
@@ -166,7 +152,7 @@ public class BreakOut extends Application {
                                         bricks[i][j].setPresence(false); // fais disparaître la brick
                                     } else {
                                         bricks[i][j].setColor(bricks[i][j].getColor() - 1); // diminue le niveau de la
-                                                                                            // brick
+                                                                                            // brique
                                     }
                                     score += 10;
                                 }
@@ -174,8 +160,8 @@ public class BreakOut extends Application {
                         }
                     }
                 }
+                passerAuNiveauSuivant();
 
-<<<<<<< HEAD
                 if (ballXPos <= 0 || ballXPos >= width - ballSize) {
                     ballXSpeed = -ballXSpeed; // Rebond horizontal
                 }
@@ -187,55 +173,23 @@ public class BreakOut extends Application {
                 if (ballYPos > height) {
                     gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
                 }
+
                 // collision raquette
                 if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
                         ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
                         ballXPos <= racketXPos + racketWidth / 2) {
-
                     ballYSpeed = -ballYSpeed; // Rebond de la balle
                 }
+
                 if (ballYPos > racketYPos) {
                     gameStarted = false;
-                    for (int i = 0; i < brickRows; i++) {
-                        for (int j = 0; j < brickCols; j++) {
-                            bricks[i][j] = new Bricks(random.nextInt(6), true); // Toutes les briques sont présentes au
-                                                                                // début
-                        }
-                    }
+                    listNiv.getNiveaux(niveau).genereBricks();
                     score = 0;
                 }
-            } else {
-                gc.setStroke(Color.WHITE);
-                gc.setTextAlign(TextAlignment.CENTER);
-                gc.strokeText("Jeu en pause. Cliquez pour reprendre.", width / 2, height / 2);
-=======
-            if (ballXPos <= 0 || ballXPos >= width - ballSize) {
-                ballXSpeed = -ballXSpeed; // Rebond horizontal
-            }
 
-            if (ballYPos <= 0) {
-                ballYSpeed = -ballYSpeed; // Rebond vertical en haut de l'écran
-            }
-
-            if (ballYPos > height) {
-                gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
-            }
-            // collision raquette
-            if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
-                    ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
-                    ballXPos <= racketXPos + racketWidth / 2) {
-
-                ballYSpeed = -ballYSpeed; // Rebond de la balle
-            }
-            if (ballYPos > racketYPos) {
-                gameStarted = false;
-                listNiv.getNiveaux(niveau).genereBricks();
-                score = 0;
->>>>>>> 22afef28445a55f3e4ae8bc143f1fafcec76f39c
-            }
-
-            if (listNiv.getNiveaux(niveau).finished()) {
-
+                if (listNiv.getNiveaux(niveau).finished()) {
+                    // Logique pour terminer le niveau
+                }
             }
         } else {
             gc.setStroke(Color.WHITE);
@@ -244,20 +198,48 @@ public class BreakOut extends Application {
             ballXPos = width / 2;
             ballYPos = height / 2;
         }
-<<<<<<< HEAD
-        gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
-=======
 
         gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
 
->>>>>>> 22afef28445a55f3e4ae8bc143f1fafcec76f39c
+    }
+
+    private void passerAuNiveauSuivant() {
+        // Vérifier si toutes les briques sont cassées
+        boolean toutesLesBriquesCassees = true;
+        for (int i = 0; i < brickRows; i++) {
+            for (int j = 0; j < brickCols; j++) {
+                if (bricks[i][j].getPresence()) {
+                    toutesLesBriquesCassees = false;
+                    break;
+                }
+            }
+        }
+
+        if (toutesLesBriquesCassees) {
+            currentLevel++;
+            if (currentLevel > 10) {
+                currentLevel = 1;
+            }
+
+            for (int i = 0; i < brickRows; i++) {
+                for (int j = 0; j < brickCols; j++) {
+                    bricks[i][j] = new Bricks(random.nextInt(6), true); // Créer de nouvelles briques
+                }
+            }
+
+            ballXPos = width / 2;
+            ballYPos = height / 2;
+            ballXSpeed = 1.25 + score / 10;
+            ballYSpeed = 1.25 + score / 10;
+            score += 50;
+        }
     }
 
     public static void main(String[] args) {
         launch();
     }
 
-    // la balle aura une vitesse differente selon les niveaux
+    // la balle aura une vitesse différente selon les niveaux
     private double getBallSpeed(int level) {
         switch (level) {
             case 1:
@@ -280,10 +262,8 @@ public class BreakOut extends Application {
                 return 5.25;
             case 10:
                 return 5.75;
-
             default:
-                return 1.25; // Vitesse par défaut
+                return 1.25;
         }
     }
-
 }
