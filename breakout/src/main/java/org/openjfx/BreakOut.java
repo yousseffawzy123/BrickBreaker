@@ -4,6 +4,7 @@ import java.util.Random;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -17,8 +18,7 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.image.Image;
-import javafx.util.Duration; // pour le chrono
-
+import javafx.scene.image.ImageView;
 import java.io.File;
 
 public class BreakOut extends Application {
@@ -66,12 +66,12 @@ public class BreakOut extends Application {
         int minutes = timeLeft / 60;
         int seconds = timeLeft % 60;
 
-        // Affichage du temps restant
+        // affichage du temps restant
         String timeString = String.format("%02d:%02d", minutes, seconds); // mode d'affichage
         chronoLabel.setText(timeString); // Met à jour le label avec le chrono
         if (timeLeft <= 0) {
-            gameStarted = false; // Arrête le jeu lorsque le temps est écoulé
-            chronoLabel.setText("Game Over");//
+            gameStarted = false;
+            // perdu();
         }
     }
 
@@ -276,6 +276,50 @@ public class BreakOut extends Application {
 
         gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
 
+    }
+
+    private void gagne() {
+        Stage winStage = new Stage();
+        winStage.setTitle("Vous avez gagné!");
+
+        // ce qui sera conteneur de notre fenetre
+        StackPane winLayout = new StackPane();
+
+        Image winBackgroundImage = new Image(
+                "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/gagne.jpg");
+        ImageView backgroundImageView = new ImageView(winBackgroundImage);
+        winLayout.getChildren().add(backgroundImageView);
+
+        Label scoreLabel = new Label("Score: " + score);
+        scoreLabel.setFont(Font.font(30));
+        scoreLabel.setTextFill(Color.WHITE);
+        StackPane.setAlignment(scoreLabel, Pos.TOP_CENTER);
+        winLayout.getChildren().add(scoreLabel);
+
+        Button rejouer = new Button("Recommencer");
+        rejouer.setOnAction(e -> {
+            gameStarted = true; // Recommencer le jeu
+            winStage.close();
+        });
+
+        Button sommaire = new Button("Retour au menu des niveaux");
+        sommaire.setOnAction(e -> {
+            // goToMainMenu(); // Retourner au menu principal
+            winStage.close();
+        });
+
+        // ajt boutons au layout
+        winLayout.getChildren().addAll(rejouer, sommaire);
+
+        // leur position
+        StackPane.setAlignment(rejouer, Pos.BOTTOM_LEFT);
+        StackPane.setAlignment(sommaire, Pos.BOTTOM_RIGHT);
+
+        // on cree la scene et on la met a la fenetre
+        Scene winScene = new Scene(winLayout, 600, 400);
+        winStage.setScene(winScene);
+
+        winStage.show();
     }
 
     public static void main(String[] args) {
