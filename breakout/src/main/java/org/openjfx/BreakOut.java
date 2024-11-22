@@ -46,7 +46,7 @@ public class BreakOut extends Application {
     private final Image backgroundImage = new Image(
             "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/imagefond.jpg");
     private int currentLevel = 1; // Niveau actuel, commence par le niveau 1
-    private int timeLeft = 300; // pour le chrono ca fais 3min
+    private static int timeLeft = 180; // pour le chrono ca fais 3min la brique pourra l'incrementer aussi
 
     private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
@@ -67,7 +67,7 @@ public class BreakOut extends Application {
         int seconds = timeLeft % 60;
 
         // Affichage du temps restant
-        String timeString = String.format("%02d:%02d", minutes, seconds);
+        String timeString = String.format("%02d:%02d", minutes, seconds); // mode d'affichage
         chronoLabel.setText(timeString); // Met à jour le label avec le chrono
         if (timeLeft <= 0) {
             gameStarted = false; // Arrête le jeu lorsque le temps est écoulé
@@ -87,7 +87,7 @@ public class BreakOut extends Application {
             gc.fillRect(0, 0, width, height);
         }
         currentLevel = 1;
-        // vitesse de depart de la balle
+        // vitesse de depart de la balle pour qu'elle reste pas au milieu de l'ecran
         ballXSpeed = getBallSpeed(currentLevel);
         ballYSpeed = getBallSpeed(currentLevel);
 
@@ -132,20 +132,58 @@ public class BreakOut extends Application {
         isPaused = !isPaused; // Bascule l'état de pause
     }
 
+    private boolean veriftemps() {
+        if (timeLeft > 0) {
+            return true; // Si le temps est supérieur à zéro, on retourne vrai
+        } else {
+            // des qu'il vaut 0 on met faux
+            return false;
+        }
+    }
+
     // passer le niveau si toutes les briques sont cassées
-    private boolean toutesLesBriquesCassees() {
+    private void passerAuNiveauSuivant() {
+        boolean toutesLesBriquesCassees = true;
+
+        // Vérifier si toutes les briques sont cassées
         for (int i = 0; i < brickRows; i++) {
             for (int j = 0; j < brickCols; j++) {
                 if (bricks[i][j].getPresence()) {
-                    return false;
+                    toutesLesBriquesCassees = false;
+                    break;
                 }
             }
         }
-        currentLevel++;
-        if (currentLevel > 10) {
-            currentLevel = 1;
+
+        // Si toutes les briques sont cassées
+        if (toutesLesBriquesCassees) {
+            if (veriftemps()) {
+                // Appeler la fonction gagné
+                // gagne();
+            }
+
+            currentLevel++;
+            if (currentLevel > 10) {
+                currentLevel = 1;
+            }
+
+            ballXSpeed = getBallSpeed(currentLevel);
+            ballYSpeed = getBallSpeed(currentLevel);
+
+            // refaire les brique du niveaux suivant
+            for (int i = 0; i < brickRows; i++) {
+                for (int j = 0; j < brickCols; j++) {
+                    bricks[i][j] = new Bricks(random.nextInt(6), true); // Créer de nouvelles briques
+                }
+            }
+
+            // Réinitialiser la position de la balle
+            ballXPos = width / 2;
+            ballYPos = height / 2;
+
+            score += 50; // utile ?
+
         }
-        return true;
     }
 
     private void run(GraphicsContext gc) {
@@ -238,39 +276,6 @@ public class BreakOut extends Application {
 
         gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
 
-    }
-
-    private void passerAuNiveauSuivant() {
-        // Vérifier si toutes les briques sont cassées
-        boolean toutesLesBriquesCassees = true;
-        for (int i = 0; i < brickRows; i++) {
-            for (int j = 0; j < brickCols; j++) {
-                if (bricks[i][j].getPresence()) {
-                    toutesLesBriquesCassees = false;
-                    break;
-                }
-            }
-        }
-
-        if (toutesLesBriquesCassees) {
-            currentLevel++;
-            if (currentLevel > 10) {
-                currentLevel = 1;
-            }
-            ballXSpeed = getBallSpeed(currentLevel);
-            ballYSpeed = getBallSpeed(currentLevel);
-
-            for (int i = 0; i < brickRows; i++) {
-                for (int j = 0; j < brickCols; j++) {
-                    bricks[i][j] = new Bricks(random.nextInt(6), true); // Créer de nouvelles briques
-                }
-            }
-
-            ballXPos = width / 2;
-            ballYPos = height / 2;
-
-            score += 50;
-        }
     }
 
     public static void main(String[] args) {
