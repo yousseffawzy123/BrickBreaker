@@ -50,7 +50,6 @@ public class BreakOut extends Application {
 
     private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
-    private Gagne pageGagne = new Gagne();
 
     // LE CHRONO
     public void startChronometer(Label chronoLabel) {
@@ -142,41 +141,25 @@ public class BreakOut extends Application {
         }
     }
 
-    // passer le niveau si toutes les briques sont cassées a separer certains vont
-    // dans la classe niveaux
-    private void passerAuNiveauSuivant() {
-        boolean toutesLesBriquesCassees = true;
-
-        // Vérifier si toutes les briques sont cassées
-        for (int i = 0; i < brickRows; i++) {
-            for (int j = 0; j < brickCols; j++) {
-                if (bricks[i][j].getPresence()) {
-                    toutesLesBriquesCassees = false;
-                    break;
-                }
-            }
-        }
-
-        if (toutesLesBriquesCassees) {
-
+    void verifPassage() {
+        if (listNiv.getNiveaux(niveau).finished()) {
             currentLevel++;
-            if (currentLevel > 10) {
-                currentLevel = 1;// ou niveaux mystere
-            }
 
+            if (currentLevel > 10) {
+                currentLevel = 1; // ou le niveau mystere
+            }
+            // vitesse balle selon le niv
             ballXSpeed = getBallSpeed(currentLevel);
             ballYSpeed = getBallSpeed(currentLevel);
 
-            // refaire les brique du niveaux suivant
-            for (int i = 0; i < brickRows; i++) {
-                for (int j = 0; j < brickCols; j++) {
-                    bricks[i][j] = new Bricks(random.nextInt(6), true); // Créer de nouvelles briques
-                }
-            }
+            // Réinitialise les briques du niveau actuel
+            listNiv.getNiveaux(niveau).genereBricks();
 
-            // Réinitialiser la position de la balle
+            // Réinitialise la position de la balle pour le nouveau niveau
             ballXPos = width / 2;
             ballYPos = height / 2;
+
+            gagne();
 
         }
     }
@@ -271,52 +254,6 @@ public class BreakOut extends Application {
 
         gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
 
-    }
-
-    private void gagne() {
-        Stage winStage = new Stage();
-        winStage.setTitle("Vous avez gagné!");
-
-        // ce qui sera conteneur de notre fenetre
-        StackPane winLayout = new StackPane();
-
-        Image winBackgroundImage = new Image(
-                "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/gagne.jpg");
-        ImageView backgroundImageView = new ImageView(winBackgroundImage);
-        winLayout.getChildren().add(backgroundImageView);
-
-        Label scoreLabel = new Label("Score: " + score);
-        scoreLabel.setFont(Font.font(30));
-        scoreLabel.setTextFill(Color.WHITE);
-        StackPane.setAlignment(scoreLabel, Pos.TOP_CENTER);
-        winLayout.getChildren().add(scoreLabel);
-
-        Button rejouer = new Button("Recommencer");
-        rejouer.setOnAction(e -> {
-            gameStarted = true; // Recommencer le jeu a dmd
-            // run();
-            winStage.close();
-        });
-
-        Button sommaire = new Button("Retour au menu des niveaux");
-        sommaire.setOnAction(e -> {
-            // goToMainMenu(); // Retourner au menu principal
-            winStage.close();
-        });
-
-        // ajt boutons au layout
-        winLayout.getChildren().addAll(rejouer, sommaire);
-
-        // leur position
-        StackPane.setAlignment(rejouer, Pos.BOTTOM_LEFT);
-        StackPane.setAlignment(sommaire, Pos.BOTTOM_RIGHT);
-
-        // on cree la scene et on la met a la fenetre
-        Scene winScene = new Scene(winLayout, 600, 400);
-        winStage.setScene(winScene);
-
-        winStage.show();
-        // faire un bouton avec appel a la fonciotn passer au niveau suivant
     }
 
     public static void main(String[] args) {

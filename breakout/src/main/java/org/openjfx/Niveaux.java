@@ -1,12 +1,10 @@
 package org.openjfx;
 
-import javafx.scene.image.Image;
 import java.util.Random;
 
 public class Niveaux {
-    private Bricks[][] bricks;
+    private static Bricks[][] bricks;
     private int difficulte;
-    private Image fond;
     private Random rand = new Random();
     private static int col = 12;
     private static int row = 5;

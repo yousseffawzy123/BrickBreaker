@@ -48,15 +48,30 @@ public class Gagne extends BreakOut {
         applyButtonStyle(rejouer); // Applique le style aux boutons
         rejouer.setOnAction(e -> {
             winStage.close();
-
             gameStage.restartGame(); // Recommencer le jeu
         });
 
-        // Bouton "Passer au niveau suivant"
         Button niveauSuivant = new Button("Passer au niveau suivant");
         applyButtonStyle(niveauSuivant); // Applique le style aux boutons
+
         niveauSuivant.setOnAction(e -> {
-            passerAuNiveauSuivant(); // Appel à la méthode pour passer au niveau suivant
+            winStage.close(); // Ferme la fenêtre actuelle
+
+            GameStage niveauSuivantStage = new GameStage(
+                    gameStage.getCurrentLevel() + 1,
+                    gameStage.getBallXPos(),
+                    gameStage.getBallYPos(),
+                    (int) gameStage.getBallXSpeed(),
+                    (int) gameStage.getBallYSpeed(),
+                    false,
+                    true);
+
+            try {
+                niveauSuivantStage.start(new javafx.stage.Stage());
+            } catch (Exception e1) {
+                // TODO Auto-generated catch block
+                e1.printStackTrace();
+            } // Lancer le nouveau niveau
         });
 
         // Bouton "Retour au menu"
