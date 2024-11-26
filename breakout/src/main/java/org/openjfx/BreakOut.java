@@ -1,5 +1,7 @@
 package org.openjfx;
 
+import java.util.List;
+
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
@@ -33,6 +35,8 @@ public class BreakOut extends Application {
     private final double brickHeight = 20;
     private boolean[][] bricks = new boolean[brickRows][brickCols];
     private int score = 0;
+
+    private Score scoreGestion = new Score();
 
 
 
@@ -114,37 +118,31 @@ public class BreakOut extends Application {
             }
             
             if (ballYPos > height) {
+                sauveScoreJeu();
                 gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
+                
             }
             // collision raquette
             if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
                 ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
                 ballXPos <= racketXPos + racketWidth / 2) {
-    
                 ballYSpeed = -ballYSpeed; // Rebond de la balle
             }
-            if (ballYPos > racketYPos)
-                {
-                    gameStarted=false;
-                    for (int i = 0; i < brickRows; i++) {
-                        for (int j = 0; j < brickCols; j++) {
-                            bricks[i][j] = true; // Toutes les briques sont présentes au début
-                        }
-                    }
-                    score = 0;
-                }
 
+    
 		} else {
-			gc.setStroke(Color.YELLOW);
-			gc.setTextAlign(TextAlignment.CENTER);
-			gc.strokeText("Click to Start", width / 2, height / 2);
-			ballXPos = width / 2;
-			ballYPos = height / 2;
+			Perdu.afficherPerdu(gc, score, width, height);
 		}
 		
 		gc.fillRect(racketXPos - racketWidth/2, racketYPos - racketHeight/2, racketWidth, racketHeight);
 	}
 
+
+    private void sauveScoreJeu() {
+        List<Integer> highScores = Score.ajoutScores();
+        highScores.add(score);
+        Score.sauveScores(highScores);
+    }
     public static void main(String[] args) {
         launch(args);
     }
