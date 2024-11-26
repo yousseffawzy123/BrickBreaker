@@ -27,7 +27,6 @@ public class GameStage extends Application {
         this.gameStarted = gameStarted;
     }
 
-    // son appel serai currentLevel.start
     public void restartGame() {
         this.score = 0;
         setCurrentLevel(this.currentLevel);

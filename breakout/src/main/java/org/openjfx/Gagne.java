@@ -12,21 +12,24 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 public class Gagne extends BreakOut {
+    private GameStage gameStage;
+
+    public Gagne(GameStage gameStage) {
+        this.gameStage = gameStage;
+    }
 
     public void gagne(int score) {
         Stage winStage = new Stage();
         winStage.setTitle("Vous avez remporté cette partie !");
 
-        // Conteneur de la fenêtre
+        // conteneur de la fenêtre
         StackPane winLayout = new StackPane();
 
-        // Image de fond
         Image winBackgroundImage = new Image(
                 "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/gagne.jpg");
         ImageView backgroundImageView = new ImageView(winBackgroundImage);
         winLayout.getChildren().add(backgroundImageView);
 
-        // Intitulé du score
         Label scoreLabel = new Label("Score: " + score);
         scoreLabel.setFont(Font.font(30));
         scoreLabel.setTextFill(Color.YELLOW); // Couleur du texte en jaune
@@ -34,7 +37,7 @@ public class Gagne extends BreakOut {
         winLayout.getChildren().add(scoreLabel);
 
         // Intitulé général
-        Label winTitle = new Label("Félicitations !");
+        Label winTitle = new Label("Vous avez remporté la partie !");
         winTitle.setFont(Font.font(40));
         winTitle.setTextFill(Color.YELLOW); // Couleur du texte en jaune
         StackPane.setAlignment(winTitle, Pos.TOP_CENTER);
@@ -45,7 +48,8 @@ public class Gagne extends BreakOut {
         applyButtonStyle(rejouer); // Applique le style aux boutons
         rejouer.setOnAction(e -> {
             winStage.close();
-            stage.start(stage); // Recommencer le jeu
+
+            gameStage.restartGame(); // Recommencer le jeu
         });
 
         // Bouton "Passer au niveau suivant"
