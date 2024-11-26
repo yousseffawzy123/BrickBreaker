@@ -129,14 +129,27 @@ public class BreakOut extends Application {
                 ballYSpeed = -ballYSpeed; // Rebond de la balle
             }
 
-    
+
+            if (ballYPos > racketYPos) {
+                    gameStarted=false;
+                    for (int i = 0; i < brickRows; i++) {
+                        for (int j = 0; j < brickCols; j++) {
+                            bricks[i][j] = true; // Toutes les briques sont présentes au début
+                        }
+                    }
+                    score = 0;
+                }
+
 		} else {
-			Perdu.afficherPerdu(gc, score, width, height);
+			gc.setStroke(Color.YELLOW);
+			gc.setTextAlign(TextAlignment.CENTER);
+			gc.strokeText("Click to Start", width / 2, height / 2);
+			ballXPos = width / 2;
+			ballYPos = height / 2;
 		}
 		
 		gc.fillRect(racketXPos - racketWidth/2, racketYPos - racketHeight/2, racketWidth, racketHeight);
 	}
-
 
     private void sauveScoreJeu() {
         List<Integer> highScores = Score.ajoutScores();
@@ -145,6 +158,6 @@ public class BreakOut extends Application {
     }
     public static void main(String[] args) {
         launch(args);
-    }
 
+    }
 }
