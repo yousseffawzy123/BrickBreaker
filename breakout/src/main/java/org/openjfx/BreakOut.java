@@ -30,12 +30,12 @@ public class BreakOut extends Application {
     private int racketHeight = 10; // longueur de la raquette
     private double racketXPos = width / 2.;
     private double racketYPos = height - 40;
-    private double ballXPos = width / 2; // balle au centre au début du jeu
-    private double ballYPos = height / 2;
-    private int score = 0;
+    double ballXPos = width / 2; // balle au centre au début du jeu
+    double ballYPos = height / 2;
+    int score = 0;
     private int ballSize = 15;
-    private double ballXSpeed;
-    private double ballYSpeed;
+    double ballXSpeed;
+    double ballYSpeed;
     private boolean gameStarted = false;
     private final int brickRows = 5; // rangée de briques
     private final int brickCols = 12; // colonne
@@ -50,6 +50,7 @@ public class BreakOut extends Application {
 
     private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
+    private Gagne pageGagne = new Gagne();
 
     // LE CHRONO
     public void startChronometer(Label chronoLabel) {
@@ -105,7 +106,6 @@ public class BreakOut extends Application {
         chronoLabel.setTextFill(Color.WHITE);
         chronoLabel.setLayoutX(width - 100);
         chronoLabel.setLayoutY(height - 50);
-
         // dmr le chrono
         startChronometer(chronoLabel);
 
@@ -138,10 +138,12 @@ public class BreakOut extends Application {
         } else {
             // des qu'il vaut 0 on met faux
             return false;
+            // perdu();
         }
     }
 
-    // passer le niveau si toutes les briques sont cassées
+    // passer le niveau si toutes les briques sont cassées a separer certains vont
+    // dans la classe niveaux
     private void passerAuNiveauSuivant() {
         boolean toutesLesBriquesCassees = true;
 
@@ -155,16 +157,11 @@ public class BreakOut extends Application {
             }
         }
 
-        // Si toutes les briques sont cassées
         if (toutesLesBriquesCassees) {
-            if (veriftemps()) {
-                // Appeler la fonction gagné
-                // gagne();
-            }
 
             currentLevel++;
             if (currentLevel > 10) {
-                currentLevel = 1;
+                currentLevel = 1;// ou niveaux mystere
             }
 
             ballXSpeed = getBallSpeed(currentLevel);
@@ -181,12 +178,10 @@ public class BreakOut extends Application {
             ballXPos = width / 2;
             ballYPos = height / 2;
 
-            score += 50; // utile ?
-
         }
     }
 
-    private void run(GraphicsContext gc) {
+    public void run(GraphicsContext gc) {
 
         gc.drawImage(backgroundImage, 0, 0, width, height); // pour mon image de fond
         gc.setFill(Color.BLACK);
@@ -298,7 +293,8 @@ public class BreakOut extends Application {
 
         Button rejouer = new Button("Recommencer");
         rejouer.setOnAction(e -> {
-            gameStarted = true; // Recommencer le jeu
+            gameStarted = true; // Recommencer le jeu a dmd
+            // run();
             winStage.close();
         });
 
@@ -320,6 +316,7 @@ public class BreakOut extends Application {
         winStage.setScene(winScene);
 
         winStage.show();
+        // faire un bouton avec appel a la fonciotn passer au niveau suivant
     }
 
     public static void main(String[] args) {
@@ -327,7 +324,7 @@ public class BreakOut extends Application {
     }
 
     // la balle aura une vitesse différente selon les niveaux
-    private double getBallSpeed(int level) {
+    public double getBallSpeed(int level) {
         switch (level) {
             case 1:
                 return 2;
@@ -353,4 +350,69 @@ public class BreakOut extends Application {
                 return 1.75;
         }
     }
+
+    public int getScore() {
+        return score;
+    }
+
+    public void setScore(int score) {
+        this.score = score;
+    }
+
+    public int getCurrentLevel() {
+        return currentLevel;
+    }
+
+    public void setCurrentLevel(int currentLevel) {
+        this.currentLevel = currentLevel;
+    }
+
+    public double getBallXPos() {
+        return ballXPos;
+    }
+
+    public void setBallXPos(int ballXPos) {
+        this.ballXPos = ballXPos;
+    }
+
+    public double getBallYPos() {
+        return ballYPos;
+    }
+
+    public void setBallYPos(int ballYPos) {
+        this.ballYPos = ballYPos;
+    }
+
+    public double getBallXSpeed() {
+        return ballXSpeed;
+    }
+
+    public void setBallXSpeed(int ballXSpeed) {
+        this.ballXSpeed = ballXSpeed;
+    }
+
+    public double getBallYSpeed() {
+        return ballYSpeed;
+    }
+
+    public void setBallYSpeed(int ballYSpeed) {
+        this.ballYSpeed = ballYSpeed;
+    }
+
+    public boolean isPaused() {
+        return isPaused;
+    }
+
+    public void setPaused(boolean paused) {
+        isPaused = paused;
+    }
+
+    public boolean isGameStarted() {
+        return gameStarted;
+    }
+
+    public void setGameStarted(boolean gameStarted) {
+        this.gameStarted = gameStarted;
+    }
+
 }
