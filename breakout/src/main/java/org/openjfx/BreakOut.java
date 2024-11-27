@@ -47,7 +47,6 @@ public class BreakOut extends Application {
             "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/imagefond.jpg");
     private int currentLevel = 1; // Niveau actuel, commence par le niveau 1
     private static int timeLeft = 180; // pour le chrono ca fais 3min la brique pourra l'incrementer aussi
-
     private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
 
@@ -148,18 +147,16 @@ public class BreakOut extends Application {
             if (currentLevel > 10) {
                 currentLevel = 1; // ou le niveau mystere
             }
-            // vitesse balle selon le niv
             ballXSpeed = getBallSpeed(currentLevel);
             ballYSpeed = getBallSpeed(currentLevel);
 
-            // Réinitialise les briques du niveau actuel
             listNiv.getNiveaux(niveau).genereBricks();
 
-            // Réinitialise la position de la balle pour le nouveau niveau
             ballXPos = width / 2;
             ballYPos = height / 2;
 
             gagne();
+            // faire une attribut etat
 
         }
     }
@@ -213,7 +210,7 @@ public class BreakOut extends Application {
                         }
                     }
                 }
-                passerAuNiveauSuivant();
+                verifPassage();
 
                 if (ballXPos <= 0 || ballXPos >= width - ballSize) {
                     ballXSpeed = -ballXSpeed; // Rebond horizontal
