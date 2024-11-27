@@ -34,22 +34,34 @@ public class BreakOut extends Application {
     private boolean[][] bricks = new boolean[brickRows][brickCols];
     private int score = 0;
 
+    private StackPane conteneur; //pr perdu
+    private boolean gameOver = false; //Pr perdu
+
 
 
 
     @Override
     public void start(Stage stage) throws Exception {
 
+        conteneur = new StackPane();
+
         Canvas canvas = new Canvas(width, height);
         GraphicsContext gc = canvas.getGraphicsContext2D();
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
 		tl.setCycleCount(Timeline.INDEFINITE);
 		canvas.setOnMouseMoved(e ->  racketXPos  = e.getX());
-		canvas.setOnMouseClicked(e ->  gameStarted = true);
+
+		canvas.setOnMouseClicked(e -> {
+            if(!gameOver) gameStarted = true; //modif pr perdu
+        });
+        
         stage.setWidth(width);
         stage.setHeight(height);
         stage.setTitle("Breakout");
-        stage.setScene(new Scene(new StackPane(canvas)));
+
+        conteneur.getChildren().add(canvas); //modif pr perdu
+        stage.setScene(new Scene(conteneur)); //Modif pr perdu
+
         for (int i = 0; i < brickRows; i++) {
             for (int j = 0; j < brickCols; j++) {
                 bricks[i][j] = true; // Toutes les briques sont présentes au début
@@ -59,6 +71,7 @@ public class BreakOut extends Application {
         stage.show();
         tl.play();
     }
+    
 
 
     private void run(GraphicsContext gc) {
@@ -86,6 +99,7 @@ public class BreakOut extends Application {
                     }
                 }
             }
+
             for (int i = 0; i < brickRows; i++) {
                 for (int j = 0; j < brickCols; j++) {
                     if (bricks[i][j]) {
@@ -114,6 +128,7 @@ public class BreakOut extends Application {
             }
             
             if (ballYPos > height) {
+                gameOver = true;
                 gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
             }
             // collision raquette
@@ -123,16 +138,9 @@ public class BreakOut extends Application {
     
                 ballYSpeed = -ballYSpeed; // Rebond de la balle
             }
-            if (ballYPos > racketYPos)
-                {
-                    gameStarted=false;
-                    for (int i = 0; i < brickRows; i++) {
-                        for (int j = 0; j < brickCols; j++) {
-                            bricks[i][j] = true; // Toutes les briques sont présentes au début
-                        }
-                    }
-                    score = 0;
-                }
+
+        } else if (gameOver) {
+            Perdu.afficherPerdu(gc, score, width, height, conteneur, this::relancerJeu); //revoir resetGame
 
 		} else {
 			gc.setStroke(Color.YELLOW);
@@ -144,6 +152,24 @@ public class BreakOut extends Application {
 		
 		gc.fillRect(racketXPos - racketWidth/2, racketYPos - racketHeight/2, racketWidth, racketHeight);
 	}
+
+    private void relancerJeu() {
+        ballXPos = width / 2;
+        ballYPos = height / 2;
+        ballXSpeed = 1;
+        ballYSpeed = 1;
+        score = 0;
+        gameStarted = false;
+        gameOver = false;
+
+        for (int i = 0; i < brickRows; i++) {
+            for (int j = 0; j < brickCols; j++) {
+                bricks[i][j] = true; // Réactiver toutes les briques
+            }
+        }
+        gameStarted = true;
+    }
+    
 
     public static void main(String[] args) {
         launch(args);
