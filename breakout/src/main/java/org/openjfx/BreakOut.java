@@ -131,6 +131,7 @@ public class BreakOut extends Application {
 
 
             if (ballYPos > racketYPos) {
+                    sauveScoreJeu();
                     gameStarted=false;
                     for (int i = 0; i < brickRows; i++) {
                         for (int j = 0; j < brickCols; j++) {
@@ -152,9 +153,10 @@ public class BreakOut extends Application {
 	}
 
     private void sauveScoreJeu() {
-        List<Integer> highScores = Score.ajoutScores();
-        highScores.add(score);
-        Score.sauveScores(highScores);
+        List<Integer> listeScores = Score.ajoutScores();
+        listeScores.add(score);
+        Score.sauveScores(listeScores);
+        System.out.println("Score obtenu : " + score);
     }
     public static void main(String[] args) {
         launch(args);
