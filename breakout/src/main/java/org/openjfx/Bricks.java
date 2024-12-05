@@ -8,47 +8,13 @@ public class Bricks { // Class qui gère les bricks
     private int color; // variable qui gère la couleur de la brick
     private boolean presence; // gere la presence de la bricks
     private boolean bonus; // savoir si la brique dois donner un bonus
-    private static Image jauneClaire = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\jauneClaire.png"); // texture
-                                                                                                                                             // de
-                                                                                                                                             // la
-                                                                                                                                             // brick
-                                                                                                                                             // jaune
-                                                                                                                                             // claire
-    private static Image jaune = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\jaune.png"); // texture
-                                                                                                                                       // de
-                                                                                                                                       // la
-                                                                                                                                       // brick
-                                                                                                                                       // jaune
-    private static Image orange = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\orange.png"); // texture
-                                                                                                                                        // de
-                                                                                                                                        // la
-                                                                                                                                        // brick
-                                                                                                                                        // orange
-    private static Image rouge = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\rouge.png"); // texture
-                                                                                                                                       // de
-                                                                                                                                       // la
-                                                                                                                                       // brick
-                                                                                                                                       // deepslate
-    private static Image darkred = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\darkred.png"); // texture
-                                                                                                                                         // de
-                                                                                                                                         // la
-                                                                                                                                         // brick
-                                                                                                                                         // darkred
-    private static Image pierre = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\pierre.png"); // texture
-                                                                                                                                        // de
-                                                                                                                                        // la
-                                                                                                                                        // brick
-                                                                                                                                        // pierre,
-                                                                                                                                        // incassable
-    private static Image blanc = new Image(
-            "file:C:\\Users\\ouame\\Documents\\Université\\L2\\PréPro\\projet-pro-casse-brique-2024-25\\breakout\\images\\default.jfif");
-    private Random rand = new Random();
+    private static Image jauneClaire = new Image(Bricks.class.getResource("/images/rosePale.png").toString()); // texture de la brick jaune claire
+    private static Image jaune = new Image(Bricks.class.getResource("/images/roseClaire.png").toString()); // texture de la brick jaune
+    private static Image orange = new Image(Bricks.class.getResource("/images/rose.png").toString()); // texture de la brick orange
+    private static Image rouge = new Image(Bricks.class.getResource("/images/violet.png").toString()); // texture de la brick deepslate
+    private static Image darkred = new Image(Bricks.class.getResource("/images/violetFonce.png").toString()); // texture de la brick darkred
+    private static Image pierre = new Image(Bricks.class.getResource("/images/default.png").toString()); // texture de la brick pierre incassable
+    private static Image blanc = new Image(Bricks.class.getResource("/images/default.png").toString());
 
     public Bricks(int color, boolean presence) { // constructeur qui assigne une couleur et une image selon le niveau
         Random rand = new Random(); // int color
