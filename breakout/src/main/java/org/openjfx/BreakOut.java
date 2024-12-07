@@ -7,6 +7,8 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -17,6 +19,7 @@ import javafx.scene.image.Image;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import java.io.File;
+import javafx.scene.text.Text;
 
 public class BreakOut extends Application {
 
@@ -40,7 +43,9 @@ public class BreakOut extends Application {
     private final double brickHeight = 20;
     private Bricks[][] bricks = new Bricks[brickRows][brickCols];
     private Random random = new Random();
-    private Media brickCasse = new Media(getClass().getResource("/sons/brickbreak.mp3").toString()); // variable pour jouer un bruitage
+    private Media brickCasse = new Media(getClass().getResource("/sons/brickbreak.mp3").toString()); // variable pour
+                                                                                                     // jouer un
+                                                                                                     // bruitage
     private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
     private ListeNiveaux listNiv = new ListeNiveaux();// ArrayList contenant les 11 niveaux
     private int niveau = random.nextInt(10);// niveau actuelle
@@ -48,11 +53,13 @@ public class BreakOut extends Application {
     private int vie = 2;// nombre de vie
     private int ballStrength = 1;// la force de la balle pour savoir combien de point de vie elle retire a une
                                  // brique
+    private Scene menuScene, levelScene;
+    private Image backgroundImage = new Image(getClass().getResource("/background.jpeg").toExternalForm());
 
     public void init() {
         timeLeft = 300;
         racketWidth = racketWidthInit;
-        vie = 3;
+        vie = 2;
         ballStrength = 1;
     }
 
@@ -74,29 +81,9 @@ public class BreakOut extends Application {
         }
     }
 
-    @Override
-    public void start(Stage stage) throws Exception {
-
-        Canvas canvas = new Canvas(width, height);
-        GraphicsContext gc = canvas.getGraphicsContext2D();
-        Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
-        tl.setCycleCount(Timeline.INDEFINITE);
-        canvas.setOnMouseMoved(e -> racketXPos = e.getX());
-        canvas.setOnMouseClicked(e -> gameStarted = true);
-        stage.setWidth(width);
-        stage.setHeight(height);
-        stage.setTitle("Breakout");
-        stage.setScene(new Scene(new StackPane(canvas)));
-        bricks = listNiv.getNiveaux(niveau).getBricks();
-        stage.show();
-        tl.play();
-    }
-
-
     private void run(GraphicsContext gc) {
         // black background: TODO add better graphics using layers.
-        gc.setFill(Color.BLACK);
-        gc.fillRect(0, 0, width, height);
+        gc.drawImage(backgroundImage, 0, 0, width, height);
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(25));
         gc.setFill(Color.WHITE);
@@ -157,13 +144,13 @@ public class BreakOut extends Application {
             }
 
             if (ballYPos > height) {
-                if(vie>0){ // remets une balle s'il reste des vies
-                    ballXPos = width / 2; 
+                if (vie > 0) { // remets une balle s'il reste des vies
+                    ballXPos = width / 2;
                     ballYPos = height / 2;
                     vie--;
-                }else{
-                gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
-                vie = 2;
+                } else {
+                    gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
+                    vie = 2;
                 }
             }
             // collision raquette
@@ -198,6 +185,120 @@ public class BreakOut extends Application {
         }
 
         gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
+
+    }
+
+    public void start(Stage stage) {
+        try {
+            setupMenuScene(stage);
+            setupLevelScene(stage);
+
+            stage.setScene(menuScene);
+            stage.setTitle("Casse-brique");
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void setupMenuScene(Stage stage) {
+        Canvas canvas = new Canvas(width, height);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        gc.drawImage(backgroundImage, 0, 0, width, height);
+
+        Font customFont = Font.loadFont(getClass().getResource("/Bangers-Regular.ttf").toExternalForm(), 90);
+        Text titleText = new Text("Breakout");
+        titleText.setFont(customFont);
+        titleText.setFill(Color.WHITE);
+
+        Button startButton = new Button("Jouer");
+        Button exitButton = new Button("Fermer");
+        startButton.setStyle(
+                "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
+        exitButton.setStyle(
+                "-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
+        startButton.setPrefWidth(200);
+        startButton.setPrefHeight(50);
+        exitButton.setPrefWidth(200);
+        exitButton.setPrefHeight(50);
+
+        startButton.setOnAction(e -> stage.setScene(levelScene));
+        exitButton.setOnAction(e -> stage.close());
+
+        StackPane menuRoot = new StackPane();
+        menuRoot.getChildren().addAll(canvas, titleText, startButton, exitButton);
+        menuRoot.setStyle("-fx-background-color: black;");
+
+        StackPane.setAlignment(titleText, javafx.geometry.Pos.CENTER);
+        StackPane.setAlignment(startButton, javafx.geometry.Pos.BOTTOM_CENTER);
+        StackPane.setMargin(startButton, new javafx.geometry.Insets(0, 0, 80, 0));
+        StackPane.setAlignment(exitButton, javafx.geometry.Pos.BOTTOM_CENTER);
+        StackPane.setMargin(exitButton, new javafx.geometry.Insets(0, 0, 20, 0));
+
+        menuScene = new Scene(menuRoot, width, height);
+    }
+
+    private void setupLevelScene(Stage stage) {
+        backgroundImage = new Image(getClass().getResource("/background.jpeg").toExternalForm());
+        Canvas canvas = new Canvas(width, height);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        gc.drawImage(backgroundImage, 0, 0, width, height);
+
+        StackPane levelRoot = new StackPane();
+        levelRoot.setStyle("-fx-background-color: black;");
+
+        Font customFont = Font.loadFont(getClass().getResource("/Bangers-Regular.ttf").toExternalForm(), 70);
+        Text levelText = new Text("Sommaire des Niveaux");
+        levelText.setFont(customFont);
+        levelText.setFill(Color.WHITE);
+
+        StackPane.setAlignment(levelText, javafx.geometry.Pos.TOP_CENTER);
+        StackPane.setMargin(levelText, new javafx.geometry.Insets(30, 0, 0, 0));
+
+        GridPane gridPane = new GridPane();
+        gridPane.setHgap(50);
+        gridPane.setVgap(50);
+        gridPane.setStyle("-fx-background-color: transparent;");
+        gridPane.setAlignment(javafx.geometry.Pos.CENTER);
+
+        for (int i = 0; i < listNiv.getSize(); i++) {
+            listNiv.getNiveaux(i).unlocked();
+        }
+
+        for (int i = 0; i < listNiv.getSize(); i++) {
+            if (listNiv.getNiveaux(i).getLocked()) {
+                Button levelButton = new Button("Niveau " + (i + 1));
+                levelButton.setStyle(
+                        "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 24px; -fx-background-radius: 15;");
+                int levelIndex = i;
+                levelButton.setOnAction(e -> startLevel(levelIndex, stage));
+                gridPane.add(levelButton, i % 3, i / 3);
+            }
+        }
+
+        StackPane.setAlignment(gridPane, javafx.geometry.Pos.CENTER);
+        StackPane.setMargin(gridPane, new javafx.geometry.Insets(150, 0, 0, 0));
+
+        levelRoot.getChildren().addAll(canvas, levelText, gridPane);
+        levelScene = new Scene(levelRoot, width, height);
+    }
+
+    private void startLevel(int levelNumber, Stage stage) {
+        niveau = levelNumber;
+        Canvas canvas = new Canvas(width, height);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
+        tl.setCycleCount(Timeline.INDEFINITE);
+        canvas.setOnMouseMoved(e -> racketXPos = e.getX());
+        canvas.setOnMouseClicked(e -> gameStarted = true);
+        stage.setWidth(width);
+        stage.setHeight(height);
+        stage.setTitle("Breakout");
+        stage.setScene(new Scene(new StackPane(canvas)));
+        bricks = listNiv.getNiveaux(niveau).getBricks();
+        stage.show();
+        tl.play();
 
     }
 
