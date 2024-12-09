@@ -28,6 +28,9 @@ import javafx.scene.layout.HBox;
 import javafx.util.Duration;
 import javafx.scene.text.TextAlignment;
 import org.openjfx.ListeNiveaux;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.ToggleGroup;
+
 
 
 
@@ -69,6 +72,7 @@ public class BreakOut extends Application {
     // brique
     private ListeNiveaux listeNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
+    private boolean isMouseControl = false;
 
     public void init() {
         timeLeft = 300;
@@ -480,7 +484,7 @@ public class BreakOut extends Application {
         backButton.setStyle("-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
         backButton.setPrefWidth(200);
         backButton.setPrefHeight(50);
-        backButton.setOnAction(e -> stage.setScene(menuScene)); // Retour au menu
+        backButton.setOnAction(e -> setupModeSelectionScene(stage)); // Retour au menu
 
          muteIconImage = new Image(getClass().getResource("/MuteIcon.png").toExternalForm());
          unmuteIconImage = new Image(getClass().getResource("/Unmute Icon.png").toExternalForm());
@@ -506,10 +510,44 @@ public class BreakOut extends Application {
              }
         });
 
+        Text controlModeLabel = new Text("Control Mode:");
+        controlModeLabel.setFill(Color.WHITE);
+        controlModeLabel.setFont(Font.font(20));
+
+        RadioButton keyboardOption = new RadioButton("Keyboard");
+         RadioButton mouseOption = new RadioButton("Mouse");
+        keyboardOption.setFont(Font.font(16));
+        mouseOption.setFont(Font.font(16));
+        keyboardOption.setTextFill(Color.WHITE);
+        mouseOption.setTextFill(Color.WHITE);
+
+        ToggleGroup controlModeGroup = new ToggleGroup();
+        keyboardOption.setToggleGroup(controlModeGroup);
+        mouseOption.setToggleGroup(controlModeGroup);
+
+        // Initialisation du mode de contrôle par défaut
+        keyboardOption.setSelected(true); // Défaut : clavier
+        controlModeGroup.selectedToggleProperty().addListener((observable, oldToggle, newToggle) -> {
+        if (newToggle == keyboardOption) {
+            isMouseControl=false;
+            System.out.println("Mode de contrôle: Clavier");
+            // Définir le mode de contrôle pour le clavier
+        } else if (newToggle == mouseOption) {
+            isMouseControl = true;
+            System.out.println("Mode de contrôle: Souris");
+            // Définir le mode de contrôle pour la souris
+        }
+    });
+
+
+        VBox controlModeLayout = new VBox(10);
+        controlModeLayout.setAlignment(Pos.CENTER);
+        controlModeLayout.getChildren().addAll(controlModeLabel, keyboardOption, mouseOption);
+
         // Mise en page de la scène de paramètres
         VBox settingsLayout = new VBox(20);
         settingsLayout.setAlignment(Pos.CENTER);
-        settingsLayout.getChildren().addAll(settingsText, volumeSlider, volumeLabel,muteButton, backButton);
+        settingsLayout.getChildren().addAll(settingsText, volumeSlider, volumeLabel,muteButton,controlModeLayout, backButton);
 
         StackPane settingsRoot = new StackPane();
         settingsRoot.getChildren().addAll(canvas, settingsLayout);
@@ -530,7 +568,20 @@ public class BreakOut extends Application {
         GraphicsContext gc = canvas.getGraphicsContext2D();
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
         tl.setCycleCount(Timeline.INDEFINITE);
-        canvas.setOnMouseMoved(e -> racketXPos = e.getX());
+        // Configuration des contrôles en fonction du mode
+        if (isMouseControl) {
+            canvas.setOnMouseMoved(e -> racketXPos = e.getX());
+        } else {
+            canvas.setOnMouseMoved(null); // Désactiver le contrôle souris
+            canvas.setOnKeyPressed(e -> {
+                switch (e.getCode()) {
+                    case LEFT -> racketXPos = Math.max(0, racketXPos - 20); // Déplacer à gauche
+                    case RIGHT -> racketXPos = Math.min(width - racketWidth, racketXPos + 20); // Déplacer à droite
+                }
+            });
+            canvas.setFocusTraversable(true); // Nécessaire pour que le clavier fonctionne
+        }
+
         canvas.setOnMouseClicked(e -> gameStarted = true);
         stage.setWidth(width);
         stage.setHeight(height);
