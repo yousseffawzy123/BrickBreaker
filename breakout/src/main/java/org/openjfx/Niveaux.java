@@ -1,5 +1,6 @@
 package org.openjfx;
 
+
 import javafx.scene.image.Image;
 import java.util.Random;
 
@@ -56,5 +57,6 @@ public class Niveaux {
     public boolean getLocked(){
         return this.locked;
     }
+    
 
 }
