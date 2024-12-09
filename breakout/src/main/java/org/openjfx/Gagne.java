@@ -36,23 +36,22 @@ public class Gagne {
         scoreLabel.setTextFill(Color.YELLOW);
         StackPane.setAlignment(scoreLabel, Pos.TOP_CENTER);
         winLayout.getChildren().add(scoreLabel);
-
-        // Intitulé général
+        // le titre
         Label winTitle = new Label("Vous avez remporté la partie !");
         winTitle.setFont(Font.font(40));
         winTitle.setTextFill(Color.YELLOW);
         StackPane.setAlignment(winTitle, Pos.TOP_CENTER);
         winLayout.getChildren().add(winTitle);
 
-        // Bouton "Recommencer"
-        Button rejouer = new Button("Recommencer");
+        // bouton pour recommencer
+        Button rejouer = new Button("rejouer");
         applyButtonStyle(rejouer);
         rejouer.setOnAction(e -> {
             winStage.close();
             gameStage.restartGame();
         });
 
-        Button niveauSuivant = new Button("Passer au niveau suivant");
+        Button niveauSuivant = new Button("suivant");
         applyButtonStyle(niveauSuivant);
 
         niveauSuivant.setOnAction(e -> {
@@ -74,10 +73,10 @@ public class Gagne {
             } // pour lancer le niveau suivant
         });
 
-        Button sommaire = new Button("Retour au menu des niveaux");
-        applyButtonStyle(sommaire); // Applique le style aux boutons
+        Button sommaire = new Button("sommaire");
+        applyButtonStyle(sommaire);
         sommaire.setOnAction(e -> {
-            // Sommaire(); // Retourner au menu principal
+            // Sommaire();
             winStage.close();
         });
 

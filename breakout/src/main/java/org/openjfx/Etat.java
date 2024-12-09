@@ -32,12 +32,11 @@ public class Etat {
         verifierEtat();
     }
 
-    // Méthode pour mettre à jour l'état du jeu en fonction des conditions
     public void verifierEtat() {
         if (gagne) {
             new Gagne(gameStage).gagne(score); // pour appeler gagne
         } else if (perdu) {
-            // appel a la fonction perdu
+            new Perdu(gameStage).perdu(score); // pour perdu
         }
     }
 }
