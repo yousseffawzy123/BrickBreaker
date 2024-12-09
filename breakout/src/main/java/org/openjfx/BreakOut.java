@@ -49,6 +49,7 @@ public class BreakOut extends Application {
     private static int timeLeft = 180; // pour le chrono ca fais 3min la brique pourra l'incrementer aussi
     private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
+    private Etat etatJeu = new Etat();// pour faire appel a ma classe etat
 
     // LE CHRONO
     public void startChronometer(Label chronoLabel) {
@@ -155,8 +156,7 @@ public class BreakOut extends Application {
             ballXPos = width / 2;
             ballYPos = height / 2;
 
-            gagne();
-            // faire une attribut etat
+            etatJeu.setGagne(true); // etat gagne , donc appel de de gag,e a partir de la classe gagne
 
         }
     }

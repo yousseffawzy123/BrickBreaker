@@ -11,11 +11,12 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
-public class Gagne extends BreakOut {
+public class Gagne {
     private GameStage gameStage;
 
     public Gagne(GameStage gameStage) {
         this.gameStage = gameStage;
+
     }
 
     public void gagne(int score) {
@@ -26,7 +27,7 @@ public class Gagne extends BreakOut {
         StackPane winLayout = new StackPane();
 
         Image winBackgroundImage = new Image(
-                "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/gagne.jpg");
+                "file:/images/gagne.jpg"); // chemin relatif preferable
         ImageView backgroundImageView = new ImageView(winBackgroundImage);
         winLayout.getChildren().add(backgroundImageView);
 
@@ -69,9 +70,8 @@ public class Gagne extends BreakOut {
             try {
                 niveauSuivantStage.start(new javafx.stage.Stage());
             } catch (Exception e1) {
-                // TODO Auto-generated catch block
                 e1.printStackTrace();
-            } // Lancer le nouveau niveau
+            } // pour lancer le niveau suivant
         });
 
         Button sommaire = new Button("Retour au menu des niveaux");
