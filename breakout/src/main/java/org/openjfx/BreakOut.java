@@ -3,6 +3,7 @@ package org.openjfx;
 import java.util.ArrayList;
 import java.util.Random;
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -25,6 +26,8 @@ import javafx.scene.layout.HBox;
 import javafx.geometry.Pos;
 import javafx.scene.input.KeyCode; 
 import java.util.List;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
 
 
 public class BreakOut extends Application {
@@ -97,10 +100,7 @@ public class BreakOut extends Application {
                 gc.fillRect(laserXPos - laserWidth/2 , laserYPos, laserWidth, laserHeigth);
             }
         }
-        public boolean isOffScreen() {
-            return this.laserYPos < 0;
-        }
-
+      
         public void checkCollision(Bricks[][] bricks) {
             for (int i = 0; i < brickRows; i++) {
                 for (int j = 0; j < brickCols; j++) {
@@ -111,10 +111,10 @@ public class BreakOut extends Application {
                                 this.laserXPos <= brickX + brickWidth &&
                                 this.laserYPos <= brickY + brickHeight) {
                             bricks[i][j].setPresence(false); 
+                            active = false;
                             brickCassePlayer.seek(brickCassePlayer.getStartTime());
                             brickCassePlayer.play();
                             score += 10;
-                            active = false; // Deactivate laser after hitting the brick
                         }
                     }
                 }
@@ -170,9 +170,6 @@ public class BreakOut extends Application {
                 laser.move();
                 laser.draw(gc);
                 laser.checkCollision(bricks);
-                if (laser.isOffScreen()){
-                    lasers.remove(laser);
-                }
             }
 
             for (int i = 0; i < brickRows; i++) {
@@ -258,12 +255,15 @@ public class BreakOut extends Application {
 
     }
 
-    public void activeLaser(){
-        if (!laserActive){
+    public void activeLaser(){ // fonction qui tire le laser
+        if (!laserActive){ // si le laser n'a pas deja etait utilisé ou que le temps passé pour l'utilisé s'est découlé alors
             laserActive = true;
             lasers.add(new Laser(racketXPos,racketYPos - racketHeight/2)); //tirer laser
+            PauseTransition pause = new PauseTransition(Duration.seconds(5.5)); // methode pour faire un delay
+            pause.setOnFinished(e-> laserActive = false);
+            pause.play();
         } 
-        laserActive =false;
+        
     }
     public void start(Stage stage) {
         try {
