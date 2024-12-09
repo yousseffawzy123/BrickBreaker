@@ -1,6 +1,5 @@
 package org.openjfx;
 
-
 import javafx.scene.image.Image;
 import java.util.Random;
 
@@ -26,10 +25,16 @@ public class Niveaux {
                     bricks[i][j] = new Bricks(rand.nextInt(difficulte), true);
                 }
             }
-        } else {
+        } else if (difficulte <= 10) {
             for (int i = 0; i < row; i++) {
                 for (int j = 0; j < col; j++) {
                     bricks[i][j] = new Bricks(rand.nextInt(difficulte - 6, 5), true);
+                }
+            }
+        } else {
+            for (int i = 0; i < row; i++) {
+                for (int j = 0; j < col; j++) {
+                    bricks[i][j] = new Bricks(rand.nextInt(5), true);
                 }
             }
         }
@@ -43,6 +48,10 @@ public class Niveaux {
         this.locked = true;
     }
 
+    public boolean getLocked() {
+        return locked;
+    }
+
     public boolean finished() {
         for (int i = 0; i < row; i++) {
             for (int j = 0; j < col; j++) {
@@ -54,9 +63,5 @@ public class Niveaux {
         return true;
     }
 
-    public boolean getLocked(){
-        return this.locked;
-    }
-    
-
 }
+
