@@ -136,8 +136,9 @@ public class BreakOut extends Application {
             return true; // Si le temps est supérieur à zéro, on retourne vrai
         } else {
             // des qu'il vaut 0 on met faux
+            etatJeu.setPerdu(true);
             return false;
-            // perdu();
+
         }
     }
 
