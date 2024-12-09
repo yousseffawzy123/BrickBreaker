@@ -15,4 +15,9 @@ public class ListeNiveaux {
     public Niveaux getNiveaux(int niv) {
         return listNiv.get(niv);
     }
+
+    public int getSize() {
+        return listNiv.size();
+    }
 }
+

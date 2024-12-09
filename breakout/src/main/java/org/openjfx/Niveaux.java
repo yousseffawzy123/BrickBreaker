@@ -12,8 +12,6 @@ public class Niveaux {
     private static int row = 5;
     private boolean locked;
 
-    
-    
     public Niveaux(int difficulte) {
         this.difficulte = difficulte;
         this.bricks = new Bricks[row][col];
@@ -21,29 +19,22 @@ public class Niveaux {
     }
 
     public void genereBricks() { // Fonction qui permet de generer le tableau de brique selon la difficulté
-        Random random = new Random(); // pour pouvoir generé une brique avec un powerUp
         if (difficulte <= 5) {
             for (int i = 0; i < row; i++) {
                 for (int j = 0; j < col; j++) {
-                    int pouvoir= random.nextInt(100); // genere un chiffre entre 0 et 100 non inclu
-                    if(pouvoir < 5){ //si le chiffre "pouvoir" est endessous de 5 alors la brique est speciale (5% de chance)
-                        bricks[i][j] = new Bricks(rand.nextInt(difficulte), true,true);
-                    }
-                    else{
-                    bricks[i][j] = new Bricks(rand.nextInt(difficulte), true,false);
-                    }
+                    bricks[i][j] = new Bricks(rand.nextInt(difficulte), true);
+                }
+            }
+        } else if (difficulte <= 10) {
+            for (int i = 0; i < row; i++) {
+                for (int j = 0; j < col; j++) {
+                    bricks[i][j] = new Bricks(rand.nextInt(difficulte - 6, 5), true);
                 }
             }
         } else {
             for (int i = 0; i < row; i++) {
                 for (int j = 0; j < col; j++) {
-                    int pouvoir = random.nextInt(100);
-                    if(pouvoir < 5){ 
-                        bricks[i][j] = new Bricks(rand.nextInt(difficulte), true,true);
-                    }
-                    else{
-                    bricks[i][j] = new Bricks(rand.nextInt(difficulte), true,false);
-                    }
+                    bricks[i][j] = new Bricks(rand.nextInt(5), true);
                 }
             }
         }
@@ -55,6 +46,10 @@ public class Niveaux {
 
     public void unlocked() {
         this.locked = true;
+    }
+
+    public boolean getLocked() {
+        return locked;
     }
 
     public boolean finished() {
@@ -69,3 +64,4 @@ public class Niveaux {
     }
 
 }
+
