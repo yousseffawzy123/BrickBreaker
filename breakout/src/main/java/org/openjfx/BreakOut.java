@@ -114,7 +114,12 @@ public class BreakOut extends Application {
         pauseButton.setLayoutY(height - 60); // 60px du bas
         pauseButton.setOnAction(e -> togglePause()); // Appel la méthode pour mettre en pause
         pauseButton.setStyle(
-                "-fx-background-color: transparent; -fx-border-color: white; -fx-border-width: 2px; -fx-border-radius: 15px; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
+                "-fx-background-color: transparent; " +
+                        "-fx-text-fill: yellow; " +
+                        "-fx-border-color: yellow; " + // bordure jaune
+                        "-fx-border-width: 2px; " + // largeur bordure
+                        "-fx-font-size: 14px; " + // taille texte
+                        "-fx-padding: 10px 20px;"); // Espace du texte
         // ajt le label du chrono au StackPane
         StackPane root = new StackPane(canvas, pauseButton, chronoLabel);
         stage.setWidth(width);
