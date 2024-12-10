@@ -44,12 +44,13 @@ public class BreakOut extends Application {
     private Bricks[][] bricks = new Bricks[brickRows][brickCols];
     private Random random = new Random();
     private final Image backgroundImage = new Image(
-            "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/imagefond.jpg");
+            getClass().getResource("/images/imagefond.jpg").toString());
+
     private int currentLevel = 1; // Niveau actuel, commence par le niveau 1
     private static int timeLeft = 180; // pour le chrono ca fais 3min la brique pourra l'incrementer aussi
     private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
-    private Etat etatJeu = new Etat();// pour faire appel a ma classe etat
+    private Etat etatJeu = new Etat(null);// pour faire appel a ma classe etat
 
     // LE CHRONO
     public void startChronometer(Label chronoLabel) {
