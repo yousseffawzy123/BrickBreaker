@@ -20,3 +20,5 @@ gradle-app.setting
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
 breakout/bin/main/org/openjfx/BreakOut.class
+.DS_Store
+resources/images/imagefond.jpg
