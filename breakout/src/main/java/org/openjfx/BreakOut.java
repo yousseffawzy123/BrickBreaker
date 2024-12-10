@@ -5,10 +5,17 @@ import java.util.List;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
@@ -36,24 +43,51 @@ public class BreakOut extends Application {
     private boolean[][] bricks = new boolean[brickRows][brickCols];
     private int score = 0;
 
-    private Score scoreGestion = new Score();
-
-
-
-
     @Override
     public void start(Stage stage) throws Exception {
 
+        StackPane root = new StackPane(); //pr l'icone trophée
+
         Canvas canvas = new Canvas(width, height);
+        root.getChildren().add(canvas); //pr hS
+
+        VBox tropheeBox = new VBox(10);
+        tropheeBox.setPadding(new Insets(10));
+        tropheeBox.setAlignment(Pos.TOP_LEFT);
+
+        Button trophee = new Button();
+        trophee.setStyle("-fx-background-color: transparent;"); // Pas de fond pour le bouton
+
+        try {
+
+            Image imgTrophee = new Image(getClass().getResource("/images/trophy-star.png").toExternalForm());
+            ImageView tropheeView = new ImageView(imgTrophee);
+            tropheeView.setFitWidth(50);
+            tropheeView.setFitHeight(50);
+            trophee.setGraphic(tropheeView);
+        }   catch (NullPointerException e) {
+            System.err.println("Erreur : l'image 'trophy-star.png' n'a pas été trouvée.");
+        }
+
+        trophee.setOnAction(e -> TableauHighscores.afficheHighscores());
+        tropheeBox.getChildren().add(trophee);
+        root.getChildren().add(tropheeBox);
+
+        tropheeBox.setVisible(true);
+
+    
         GraphicsContext gc = canvas.getGraphicsContext2D();
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
 		tl.setCycleCount(Timeline.INDEFINITE);
 		canvas.setOnMouseMoved(e ->  racketXPos  = e.getX());
-		canvas.setOnMouseClicked(e ->  gameStarted = true);
+		canvas.setOnMouseClicked(e -> {
+            gameStarted = true;
+            tropheeBox.setVisible(false);
+        });
         stage.setWidth(width);
         stage.setHeight(height);
         stage.setTitle("Breakout");
-        stage.setScene(new Scene(new StackPane(canvas)));
+        stage.setScene(new Scene(root));
         for (int i = 0; i < brickRows; i++) {
             for (int j = 0; j < brickCols; j++) {
                 bricks[i][j] = true; // Toutes les briques sont présentes au début
@@ -62,6 +96,7 @@ public class BreakOut extends Application {
         
         stage.show();
         tl.play();
+
     }
 
 
