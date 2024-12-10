@@ -47,9 +47,9 @@ public class BreakOut extends Application {
             "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/imagefond.jpg");
     private int currentLevel = 1; // Niveau actuel, commence par le niveau 1
     private static int timeLeft = 180; // pour le chrono ca fais 3min la brique pourra l'incrementer aussi
-
     private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
+    private Etat etatJeu = new Etat();// pour faire appel a ma classe etat
 
     // LE CHRONO
     public void startChronometer(Label chronoLabel) {
@@ -114,7 +114,12 @@ public class BreakOut extends Application {
         pauseButton.setLayoutY(height - 60); // 60px du bas
         pauseButton.setOnAction(e -> togglePause()); // Appel la méthode pour mettre en pause
         pauseButton.setStyle(
-                "-fx-background-color: transparent; -fx-border-color: white; -fx-border-width: 2px; -fx-border-radius: 15px; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
+                "-fx-background-color: transparent; " +
+                        "-fx-text-fill: yellow; " +
+                        "-fx-border-color: yellow; " + // bordure jaune
+                        "-fx-border-width: 2px; " + // largeur bordure
+                        "-fx-font-size: 14px; " + // taille texte
+                        "-fx-padding: 10px 20px;"); // Espace du texte
         // ajt le label du chrono au StackPane
         StackPane root = new StackPane(canvas, pauseButton, chronoLabel);
         stage.setWidth(width);
@@ -136,8 +141,9 @@ public class BreakOut extends Application {
             return true; // Si le temps est supérieur à zéro, on retourne vrai
         } else {
             // des qu'il vaut 0 on met faux
+            etatJeu.setPerdu(true);
             return false;
-            // perdu();
+
         }
     }
 
@@ -148,18 +154,15 @@ public class BreakOut extends Application {
             if (currentLevel > 10) {
                 currentLevel = 1; // ou le niveau mystere
             }
-            // vitesse balle selon le niv
             ballXSpeed = getBallSpeed(currentLevel);
             ballYSpeed = getBallSpeed(currentLevel);
 
-            // Réinitialise les briques du niveau actuel
             listNiv.getNiveaux(niveau).genereBricks();
 
-            // Réinitialise la position de la balle pour le nouveau niveau
             ballXPos = width / 2;
             ballYPos = height / 2;
 
-            gagne();
+            etatJeu.setGagne(true); // etat gagne , donc appel de de gag,e a partir de la classe gagne
 
         }
     }
@@ -213,7 +216,7 @@ public class BreakOut extends Application {
                         }
                     }
                 }
-                passerAuNiveauSuivant();
+                verifPassage();
 
                 if (ballXPos <= 0 || ballXPos >= width - ballSize) {
                     ballXSpeed = -ballXSpeed; // Rebond horizontal
@@ -241,7 +244,6 @@ public class BreakOut extends Application {
                 }
 
                 if (listNiv.getNiveaux(niveau).finished()) {
-                    // Logique pour terminer le niveau
                 }
             }
         } else {
