@@ -11,11 +11,12 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
-public class Gagne extends BreakOut {
+public class Gagne {
     private GameStage gameStage;
 
     public Gagne(GameStage gameStage) {
         this.gameStage = gameStage;
+
     }
 
     public void gagne(int score) {
@@ -26,7 +27,7 @@ public class Gagne extends BreakOut {
         StackPane winLayout = new StackPane();
 
         Image winBackgroundImage = new Image(
-                "file:/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images/gagne.jpg");
+                "file:/images/gagne.jpg"); // chemin relatif preferable
         ImageView backgroundImageView = new ImageView(winBackgroundImage);
         winLayout.getChildren().add(backgroundImageView);
 
@@ -35,23 +36,22 @@ public class Gagne extends BreakOut {
         scoreLabel.setTextFill(Color.YELLOW);
         StackPane.setAlignment(scoreLabel, Pos.TOP_CENTER);
         winLayout.getChildren().add(scoreLabel);
-
-        // Intitulé général
+        // le titre
         Label winTitle = new Label("Vous avez remporté la partie !");
         winTitle.setFont(Font.font(40));
         winTitle.setTextFill(Color.YELLOW);
         StackPane.setAlignment(winTitle, Pos.TOP_CENTER);
         winLayout.getChildren().add(winTitle);
 
-        // Bouton "Recommencer"
-        Button rejouer = new Button("Recommencer");
+        // bouton pour recommencer
+        Button rejouer = new Button("rejouer");
         applyButtonStyle(rejouer);
         rejouer.setOnAction(e -> {
             winStage.close();
             gameStage.restartGame();
         });
 
-        Button niveauSuivant = new Button("Passer au niveau suivant");
+        Button niveauSuivant = new Button("suivant");
         applyButtonStyle(niveauSuivant);
 
         niveauSuivant.setOnAction(e -> {
@@ -69,15 +69,14 @@ public class Gagne extends BreakOut {
             try {
                 niveauSuivantStage.start(new javafx.stage.Stage());
             } catch (Exception e1) {
-                // TODO Auto-generated catch block
                 e1.printStackTrace();
-            } // Lancer le nouveau niveau
+            } // pour lancer le niveau suivant
         });
 
-        Button sommaire = new Button("Retour au menu des niveaux");
-        applyButtonStyle(sommaire); // Applique le style aux boutons
+        Button sommaire = new Button("sommaire");
+        applyButtonStyle(sommaire);
         sommaire.setOnAction(e -> {
-            // Sommaire(); // Retourner au menu principal
+            // Sommaire();
             winStage.close();
         });
 

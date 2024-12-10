@@ -4,13 +4,11 @@ import java.util.Random;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -18,8 +16,6 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import java.io.File;
 
 public class BreakOut extends Application {
 
@@ -49,7 +45,7 @@ public class BreakOut extends Application {
     private static int timeLeft = 180; // pour le chrono ca fais 3min la brique pourra l'incrementer aussi
     private ListeNiveaux listNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
-    private Etat etatJeu = new Etat();// pour faire appel a ma classe etat
+    private Etat etatJeu = new Etat(null);// pour faire appel a ma classe etat
 
     // LE CHRONO
     public void startChronometer(Label chronoLabel) {
@@ -114,12 +110,7 @@ public class BreakOut extends Application {
         pauseButton.setLayoutY(height - 60); // 60px du bas
         pauseButton.setOnAction(e -> togglePause()); // Appel la méthode pour mettre en pause
         pauseButton.setStyle(
-                "-fx-background-color: transparent; " +
-                        "-fx-text-fill: yellow; " +
-                        "-fx-border-color: yellow; " + // bordure jaune
-                        "-fx-border-width: 2px; " + // largeur bordure
-                        "-fx-font-size: 14px; " + // taille texte
-                        "-fx-padding: 10px 20px;"); // Espace du texte
+                "-fx-background-color: transparent; -fx-border-color: white; -fx-border-width: 2px; -fx-border-radius: 15px; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
         // ajt le label du chrono au StackPane
         StackPane root = new StackPane(canvas, pauseButton, chronoLabel);
         stage.setWidth(width);
@@ -244,6 +235,7 @@ public class BreakOut extends Application {
                 }
 
                 if (listNiv.getNiveaux(niveau).finished()) {
+                    // logique pour term le niveaux
                 }
             }
         } else {
