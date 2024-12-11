@@ -33,7 +33,7 @@ public class BreakOut extends Application {
     private int ballXSpeed = 1 + score / 10;
     private int ballSize = 10;
     private boolean gameStarted = false;
-    private final int brickRows = 5;// rangee de brique
+    private final int brickRows = 8;// rangee de brique
     private final int brickCols = 12; // colonne
     private final double brickWidth = 80;
     private final double brickHeight = 20;
