@@ -15,6 +15,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
 public class Score {
+    
 
     private static final String SCOREfichier = "scores.json";
     private static final Gson gson = new Gson();

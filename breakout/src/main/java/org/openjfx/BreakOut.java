@@ -51,38 +51,15 @@ public class BreakOut extends Application {
         Canvas canvas = new Canvas(width, height);
         root.getChildren().add(canvas); //pr hS
 
-        VBox tropheeBox = new VBox(10);
-        tropheeBox.setPadding(new Insets(10));
-        tropheeBox.setAlignment(Pos.TOP_LEFT);
-
-        Button trophee = new Button();
-        trophee.setStyle("-fx-background-color: transparent;"); // Pas de fond pour le bouton
-
-        try {
-
-            Image imgTrophee = new Image(getClass().getResource("/images/trophy-star.png").toExternalForm());
-            ImageView tropheeView = new ImageView(imgTrophee);
-            tropheeView.setFitWidth(50);
-            tropheeView.setFitHeight(50);
-            trophee.setGraphic(tropheeView);
-        }   catch (NullPointerException e) {
-            System.err.println("Erreur : l'image 'trophy-star.png' n'a pas été trouvée.");
-        }
-
-        trophee.setOnAction(e -> TableauHighscores.afficheHighscores());
-        tropheeBox.getChildren().add(trophee);
+        VBox tropheeBox = TableauHighscores.afficherHighscore();
         root.getChildren().add(tropheeBox);
 
-        tropheeBox.setVisible(true);
-
-    
         GraphicsContext gc = canvas.getGraphicsContext2D();
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
 		tl.setCycleCount(Timeline.INDEFINITE);
 		canvas.setOnMouseMoved(e ->  racketXPos  = e.getX());
 		canvas.setOnMouseClicked(e -> {
             gameStarted = true;
-            tropheeBox.setVisible(false);
         });
         stage.setWidth(width);
         stage.setHeight(height);
@@ -96,9 +73,7 @@ public class BreakOut extends Application {
         
         stage.show();
         tl.play();
-
     }
-
 
     private void run(GraphicsContext gc) {
         // black background: TODO add better graphics using layers.
