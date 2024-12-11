@@ -73,6 +73,7 @@ public class BreakOut extends Application {
     private ListeNiveaux listeNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
     private boolean isMouseControl = false;
+    private Scene previousScene;
 
     public void init() {
         timeLeft = 300;
@@ -262,8 +263,10 @@ public class BreakOut extends Application {
         Button settingsButton = new Button();
         settingsButton.setGraphic(settingsIcon);
         settingsButton.setStyle("-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 0;");
-        settingsButton.setOnAction(e -> stage.setScene(settingsScene)); // Aller à la scène des paramètres
-
+        settingsButton.setOnAction(e ->{
+        previousScene = stage.getScene();
+        stage.setScene(settingsScene); // Aller à la scène des paramètres
+    });
         // Mise en page du menu
         StackPane menuRoot = new StackPane();
         menuRoot.getChildren().addAll(canvas, titleText, startButton, exitButton, settingsButton);
@@ -325,7 +328,10 @@ public class BreakOut extends Application {
         Button settingsButton = new Button();
         settingsButton.setGraphic(settingsIcon);
         settingsButton.setStyle("-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 0;");
-        settingsButton.setOnAction(e -> stage.setScene(settingsScene)); // Aller à la scène des paramètres
+        settingsButton.setOnAction(e ->{
+        previousScene = stage.getScene();
+        stage.setScene(settingsScene); // Aller à la scène des paramètres
+    });
         
 
         // bouton "retour" pour revenir au menu principal
@@ -394,7 +400,10 @@ public class BreakOut extends Application {
         Button settingsButton = new Button();
         settingsButton.setGraphic(settingsIcon);
         settingsButton.setStyle("-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 0;");
-        settingsButton.setOnAction(e -> stage.setScene(settingsScene)); // Aller à la scène des paramètres
+        settingsButton.setOnAction(e ->{
+        previousScene = stage.getScene();
+        stage.setScene(settingsScene); // Aller à la scène des paramètres
+    });
         StackPane.setAlignment(settingsButton, javafx.geometry.Pos.TOP_RIGHT);  // Positionner le bouton paramètres
         StackPane.setMargin(settingsButton, new javafx.geometry.Insets(10, 10, 0, 0)); // Ajouter un marge
         
@@ -484,7 +493,7 @@ public class BreakOut extends Application {
         backButton.setStyle("-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
         backButton.setPrefWidth(200);
         backButton.setPrefHeight(50);
-        backButton.setOnAction(e -> setupModeSelectionScene(stage)); // Retour au menu
+        backButton.setOnAction(e -> stage.setScene(previousScene)); // Retour au menu
 
          muteIconImage = new Image(getClass().getResource("/MuteIcon.png").toExternalForm());
          unmuteIconImage = new Image(getClass().getResource("/Unmute Icon.png").toExternalForm());
@@ -599,3 +608,4 @@ public class BreakOut extends Application {
         launch(args);
     }
 }
+
