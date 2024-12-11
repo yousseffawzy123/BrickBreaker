@@ -66,8 +66,8 @@ public class TableauHighscores {
 
         switch(pos) {
             case 1 -> podiumMarche.setFill(Color.GOLD);
-            case 2 -> podiumMarche.setFill(Color.GOLD);
-            case 3 -> podiumMarche.setFill(Color.GOLD);
+            case 2 -> podiumMarche.setFill(Color.SILVER);
+            case 3 -> podiumMarche.setFill(Color.rgb(205, 127, 50));
             default -> podiumMarche.setFill(Color.GRAY);
         }
 
