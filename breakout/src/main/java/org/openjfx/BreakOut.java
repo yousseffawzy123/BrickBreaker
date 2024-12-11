@@ -31,19 +31,16 @@ import org.openjfx.ListeNiveaux;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
 
-
-
-
 public class BreakOut extends Application {
 
     private static final int width = 1024;
     private static final int height = 768;
     private Image backgroundImage;
-    private Scene menuScene, levelScene, settingsScene; 
+    private Scene menuScene, levelScene, settingsScene;
     private MediaPlayer mediaPlayer;
     private Image muteIconImage;
     private Image unmuteIconImage;
-    private ImageView volumeIcon; 
+    private ImageView volumeIcon;
     private int racketWidthInit = 50; // largeur raquette initale
     private int racketWidth = racketWidthInit; // largeur raquette
     private int racketHeight = 10; // longueur de la raquette
@@ -52,8 +49,8 @@ public class BreakOut extends Application {
     private double ballXPos = width / 2;
     private double ballYPos = height / 2;
     private int score = 0;
-    private int ballYSpeed = 1 + score / 10;
-    private int ballXSpeed = 1 + score / 10;
+    private double ballYSpeed = 1;
+    private double ballXSpeed = 1;
     private int ballSize = 10;
     private boolean gameStarted = false;
     private final int brickRows = 5;// rangee de brique
@@ -73,14 +70,20 @@ public class BreakOut extends Application {
     private ListeNiveaux listeNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
     private boolean isMouseControl = false;
+    private boolean leftPressed = false;
+    private boolean rightPressed = false;
+    private Scene previousScene;
 
     public void init() {
+        ballXSpeed = listeNiv.getNiveaux(niveau).getSpeed();
+        ballYSpeed = listeNiv.getNiveaux(niveau).getSpeed();
         timeLeft = 300;
         racketWidth = racketWidthInit;
         vie = 2;
         ballStrength = 1;
     }
-     public void bonus() {
+
+    public void bonus() {
         int bonusrand = random.nextInt(5);
         switch (bonusrand) {
             case 0: // ajoute 1 min au timer
@@ -97,6 +100,7 @@ public class BreakOut extends Application {
                 break;
         }
     }
+
     private void run(GraphicsContext gc) {
         // black background: TODO add better graphics using layers.
         gc.drawImage(backgroundImage, 0, 0, width, height);
@@ -204,13 +208,6 @@ public class BreakOut extends Application {
 
     }
 
-
-
-
-
-
-
-
     @Override
     public void start(Stage stage) {
         try {
@@ -242,8 +239,10 @@ public class BreakOut extends Application {
 
         Button startButton = new Button("Jouer");
         Button exitButton = new Button("Fermer");
-        startButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
-        exitButton.setStyle("-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
+        startButton.setStyle(
+                "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
+        exitButton.setStyle(
+                "-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
         startButton.setPrefWidth(200);
         startButton.setPrefHeight(50);
         exitButton.setPrefWidth(200);
@@ -254,15 +253,18 @@ public class BreakOut extends Application {
         exitButton.setOnAction(e -> stage.close()); // Fermer l'application
 
         // Icône de paramètres
-        Image settingsIconImage = new Image(getClass().getResource("/new settings.png").toExternalForm()); 
+        Image settingsIconImage = new Image(getClass().getResource("/new settings.png").toExternalForm());
         ImageView settingsIcon = new ImageView(settingsIconImage);
-        settingsIcon.setFitWidth(60);  // Taille de l'icône
+        settingsIcon.setFitWidth(60); // Taille de l'icône
         settingsIcon.setFitHeight(60);
 
         Button settingsButton = new Button();
         settingsButton.setGraphic(settingsIcon);
         settingsButton.setStyle("-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 0;");
-        settingsButton.setOnAction(e -> stage.setScene(settingsScene)); // Aller à la scène des paramètres
+        settingsButton.setOnAction(e -> {
+            previousScene = stage.getScene();
+            stage.setScene(settingsScene); // Aller à la scène des paramètres
+        });
 
         // Mise en page du menu
         StackPane menuRoot = new StackPane();
@@ -274,11 +276,12 @@ public class BreakOut extends Application {
         StackPane.setMargin(startButton, new javafx.geometry.Insets(0, 0, 80, 0));
         StackPane.setAlignment(exitButton, javafx.geometry.Pos.BOTTOM_CENTER);
         StackPane.setMargin(exitButton, new javafx.geometry.Insets(0, 0, 20, 0));
-        StackPane.setAlignment(settingsButton, javafx.geometry.Pos.TOP_RIGHT);  // Positionner le bouton paramètres
+        StackPane.setAlignment(settingsButton, javafx.geometry.Pos.TOP_RIGHT); // Positionner le bouton paramètres
         StackPane.setMargin(settingsButton, new javafx.geometry.Insets(10, 10, 0, 0)); // Ajouter un marge
 
         menuScene = new Scene(menuRoot, width, height);
     }
+
     private void setupModeSelectionScene(Stage stage) {
         Canvas canvas = new Canvas(width, height);
         GraphicsContext gc = canvas.getGraphicsContext2D();
@@ -293,9 +296,12 @@ public class BreakOut extends Application {
         Button multijoueurButton = new Button("Multijoueur");
         Button backButton = new Button("Retour");
 
-        individuelButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
-        multijoueurButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
-        backButton.setStyle("-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
+        individuelButton.setStyle(
+                "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
+        multijoueurButton.setStyle(
+                "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
+        backButton.setStyle(
+                "-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
 
         individuelButton.setPrefWidth(200);
         individuelButton.setPrefHeight(50);
@@ -303,8 +309,6 @@ public class BreakOut extends Application {
         multijoueurButton.setPrefHeight(50);
         backButton.setPrefWidth(200);
         backButton.setPrefHeight(50);
-
-
 
         // action du bouton "Individuel"
         individuelButton.setOnAction(e -> {
@@ -317,28 +321,30 @@ public class BreakOut extends Application {
             System.out.println("Mode Multijoueur - En développement");
         });
 
-        Image settingsIconImage = new Image(getClass().getResource("/new settings.png").toExternalForm()); 
+        Image settingsIconImage = new Image(getClass().getResource("/new settings.png").toExternalForm());
         ImageView settingsIcon = new ImageView(settingsIconImage);
-        settingsIcon.setFitWidth(60);  // Taille de l'icône
+        settingsIcon.setFitWidth(60); // Taille de l'icône
         settingsIcon.setFitHeight(60);
 
         Button settingsButton = new Button();
         settingsButton.setGraphic(settingsIcon);
         settingsButton.setStyle("-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 0;");
-        settingsButton.setOnAction(e -> stage.setScene(settingsScene)); // Aller à la scène des paramètres
-        
+        settingsButton.setOnAction(e -> {
+            previousScene = stage.getScene();
+            stage.setScene(settingsScene); // Aller à la scène des paramètres
+        });
 
         // bouton "retour" pour revenir au menu principal
         backButton.setOnAction(e -> stage.setScene(menuScene));
 
         // Utilisation d'un HBox pour espacer les boutons
-        HBox buttonBox = new HBox(50);  // Espace de 50px entre les boutons
+        HBox buttonBox = new HBox(50); // Espace de 50px entre les boutons
         buttonBox.setAlignment(Pos.CENTER);
-        buttonBox.getChildren().addAll(individuelButton, multijoueurButton,settingsButton);
+        buttonBox.getChildren().addAll(individuelButton, multijoueurButton, settingsButton);
 
         // StackPane pour gérer l'alignement global
         StackPane modeSelectionRoot = new StackPane();
-        modeSelectionRoot.getChildren().addAll(canvas, titleText, buttonBox, backButton,settingsButton);
+        modeSelectionRoot.getChildren().addAll(canvas, titleText, buttonBox, backButton, settingsButton);
         modeSelectionRoot.setStyle("-fx-background-color: black;");
 
         // Alignement et marges des éléments
@@ -351,15 +357,13 @@ public class BreakOut extends Application {
         StackPane.setAlignment(backButton, javafx.geometry.Pos.BOTTOM_CENTER);
         StackPane.setMargin(backButton, new javafx.geometry.Insets(0, 0, 30, 0));
 
-         StackPane.setAlignment(settingsButton, javafx.geometry.Pos.TOP_RIGHT);  // Positionner le bouton paramètres
+        StackPane.setAlignment(settingsButton, javafx.geometry.Pos.TOP_RIGHT); // Positionner le bouton paramètres
         StackPane.setMargin(settingsButton, new javafx.geometry.Insets(10, 10, 0, 0)); // Ajouter un marge
 
         // Créer la scène et l'afficher
         Scene modeSelectionScene = new Scene(modeSelectionRoot, width, height);
         stage.setScene(modeSelectionScene);
     }
-
-
 
     // Configuration de la scène des niveaux
     private void setupLevelScene(Stage stage) {
@@ -385,20 +389,21 @@ public class BreakOut extends Application {
         gridPane.setStyle("-fx-background-color: transparent;");
         gridPane.setAlignment(javafx.geometry.Pos.CENTER);
 
-
-         Image settingsIconImage = new Image(getClass().getResource("/new settings.png").toExternalForm()); 
+        Image settingsIconImage = new Image(getClass().getResource("/new settings.png").toExternalForm());
         ImageView settingsIcon = new ImageView(settingsIconImage);
-        settingsIcon.setFitWidth(60);  // Taille de l'icône
+        settingsIcon.setFitWidth(60); // Taille de l'icône
         settingsIcon.setFitHeight(60);
 
         Button settingsButton = new Button();
         settingsButton.setGraphic(settingsIcon);
         settingsButton.setStyle("-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 0;");
-        settingsButton.setOnAction(e -> stage.setScene(settingsScene)); // Aller à la scène des paramètres
-        StackPane.setAlignment(settingsButton, javafx.geometry.Pos.TOP_RIGHT);  // Positionner le bouton paramètres
+        settingsButton.setOnAction(e -> {
+            previousScene = stage.getScene();
+            stage.setScene(settingsScene); // Aller à la scène des paramètres
+        });
+        StackPane.setAlignment(settingsButton, javafx.geometry.Pos.TOP_RIGHT); // Positionner le bouton paramètres
         StackPane.setMargin(settingsButton, new javafx.geometry.Insets(10, 10, 0, 0)); // Ajouter un marge
-        
-        
+
         Image buttonIconImage = new Image(getClass().getResource("/backIcon.png").toExternalForm());
         ImageView buttonIcon = new ImageView(buttonIconImage);
         buttonIcon.setFitWidth(60);
@@ -408,10 +413,8 @@ public class BreakOut extends Application {
         backButton.setGraphic(buttonIcon);
         backButton.setStyle("-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 0;");
         backButton.setOnAction(e -> setupModeSelectionScene(stage)); // Aller à la scène des paramètres
-        StackPane.setAlignment(backButton, javafx.geometry.Pos.TOP_LEFT);  // Positionner le bouton paramètres
+        StackPane.setAlignment(backButton, javafx.geometry.Pos.TOP_LEFT); // Positionner le bouton paramètres
         StackPane.setMargin(backButton, new javafx.geometry.Insets(10, 10, 0, 0)); // Ajouter un marge
-        
-
 
         // Déverrouiller les niveaux
         for (int i = 0; i < listeNiv.getSize(); i++) {
@@ -422,7 +425,8 @@ public class BreakOut extends Application {
         for (int i = 0; i < listeNiv.getSize(); i++) {
             if (listeNiv.getNiveaux(i).getLocked()) {
                 Button levelButton = new Button("Niveau " + (i + 1));
-                levelButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 24px; -fx-background-radius: 15;");
+                levelButton.setStyle(
+                        "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 24px; -fx-background-radius: 15;");
                 int levelIndex = i;
                 levelButton.setOnAction(e -> startLevel(levelIndex + 1, stage)); // Démarrer le niveau
                 gridPane.add(levelButton, i % 3, i / 3);
@@ -432,7 +436,7 @@ public class BreakOut extends Application {
         StackPane.setAlignment(gridPane, javafx.geometry.Pos.CENTER);
         StackPane.setMargin(gridPane, new javafx.geometry.Insets(150, 0, 0, 0));
 
-        levelRoot.getChildren().addAll(canvas, levelText, gridPane,backButton,settingsButton);
+        levelRoot.getChildren().addAll(canvas, levelText, gridPane, backButton, settingsButton);
         levelScene = new Scene(levelRoot, width, height);
     }
 
@@ -448,48 +452,47 @@ public class BreakOut extends Application {
         settingsText.setFont(customFont);
         settingsText.setFill(Color.WHITE);
 
-         Media backgroundMusic = new Media(getClass().getResource("/background.mp3").toExternalForm());
+        Media backgroundMusic = new Media(getClass().getResource("/background.mp3").toExternalForm());
         mediaPlayer = new MediaPlayer(backgroundMusic);
         mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); // Loop the music
         mediaPlayer.play();
-       
 
         // Slider de volume
-        Slider volumeSlider = new Slider(0, 100, 50);  // Valeur initiale à 50
+        Slider volumeSlider = new Slider(0, 100, 50); // Valeur initiale à 50
         volumeSlider.setBlockIncrement(10);
         volumeSlider.setMajorTickUnit(10);
         volumeSlider.setMinorTickCount(1);
         volumeSlider.setMaxWidth(300);
         volumeSlider.setStyle("-fx-font-size: 16px;");
         mediaPlayer.volumeProperty().bind(volumeSlider.valueProperty().divide(100));
-        
-        
+
         // Label pour afficher la valeur du volume
         Text volumeLabel = new Text("Volume: " + (int) volumeSlider.getValue() + "%");
         volumeLabel.setFill(Color.WHITE);
         volumeSlider.valueProperty().addListener((observable, oldValue, newValue) -> {
-        volumeLabel.setText("Volume: " + newValue.intValue() + "%");
+            volumeLabel.setText("Volume: " + newValue.intValue() + "%");
 
-        if (mediaPlayer.isMute() && newValue.intValue() > 0) {
-            mediaPlayer.setMute(false);
-             volumeIcon.setImage(unmuteIconImage); // Update the icon to unmute
-        }
+            if (mediaPlayer.isMute() && newValue.intValue() > 0) {
+                mediaPlayer.setMute(false);
+                volumeIcon.setImage(unmuteIconImage); // Update the icon to unmute
+            }
 
-    // Set the media player's volume according to the slider
+            // Set the media player's volume according to the slider
             mediaPlayer.setVolume(newValue.doubleValue() / 100);
         });
 
         // Bouton de retour
         Button backButton = new Button("Back");
-        backButton.setStyle("-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
+        backButton.setStyle(
+                "-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
         backButton.setPrefWidth(200);
         backButton.setPrefHeight(50);
-        backButton.setOnAction(e -> setupModeSelectionScene(stage)); // Retour au menu
+        backButton.setOnAction(e -> stage.setScene(previousScene)); // Retour au menu
 
-         muteIconImage = new Image(getClass().getResource("/MuteIcon.png").toExternalForm());
-         unmuteIconImage = new Image(getClass().getResource("/Unmute Icon.png").toExternalForm());
+        muteIconImage = new Image(getClass().getResource("/MuteIcon.png").toExternalForm());
+        unmuteIconImage = new Image(getClass().getResource("/Unmute Icon.png").toExternalForm());
 
-         volumeIcon = new ImageView(unmuteIconImage);
+        volumeIcon = new ImageView(unmuteIconImage);
         volumeIcon.setFitWidth(60);
         volumeIcon.setFitHeight(60);
 
@@ -497,17 +500,16 @@ public class BreakOut extends Application {
         muteButton.setGraphic(volumeIcon);
         muteButton.setStyle("-fx-background-color: transparent; -fx-border-width: 0;");
 
-
         muteButton.setOnAction(e -> {
             if (mediaPlayer.isMute()) {
                 mediaPlayer.setMute(false);
                 volumeIcon.setImage(unmuteIconImage); // Changer l'image à unmute
                 volumeSlider.setValue(mediaPlayer.getVolume() * 100);
-             } else {
+            } else {
                 mediaPlayer.setMute(true);
                 volumeIcon.setImage(muteIconImage); // Changer l'image à mute
                 volumeSlider.setValue(0);
-             }
+            }
         });
 
         Text controlModeLabel = new Text("Control Mode:");
@@ -515,7 +517,7 @@ public class BreakOut extends Application {
         controlModeLabel.setFont(Font.font(20));
 
         RadioButton keyboardOption = new RadioButton("Keyboard");
-         RadioButton mouseOption = new RadioButton("Mouse");
+        RadioButton mouseOption = new RadioButton("Mouse");
         keyboardOption.setFont(Font.font(16));
         mouseOption.setFont(Font.font(16));
         keyboardOption.setTextFill(Color.WHITE);
@@ -528,17 +530,16 @@ public class BreakOut extends Application {
         // Initialisation du mode de contrôle par défaut
         keyboardOption.setSelected(true); // Défaut : clavier
         controlModeGroup.selectedToggleProperty().addListener((observable, oldToggle, newToggle) -> {
-        if (newToggle == keyboardOption) {
-            isMouseControl=false;
-            System.out.println("Mode de contrôle: Clavier");
-            // Définir le mode de contrôle pour le clavier
-        } else if (newToggle == mouseOption) {
-            isMouseControl = true;
-            System.out.println("Mode de contrôle: Souris");
-            // Définir le mode de contrôle pour la souris
-        }
-    });
-
+            if (newToggle == keyboardOption) {
+                isMouseControl = false;
+                System.out.println("Mode de contrôle: Clavier");
+                // Définir le mode de contrôle pour le clavier
+            } else if (newToggle == mouseOption) {
+                isMouseControl = true;
+                System.out.println("Mode de contrôle: Souris");
+                // Définir le mode de contrôle pour la souris
+            }
+        });
 
         VBox controlModeLayout = new VBox(10);
         controlModeLayout.setAlignment(Pos.CENTER);
@@ -547,7 +548,8 @@ public class BreakOut extends Application {
         // Mise en page de la scène de paramètres
         VBox settingsLayout = new VBox(20);
         settingsLayout.setAlignment(Pos.CENTER);
-        settingsLayout.getChildren().addAll(settingsText, volumeSlider, volumeLabel,muteButton,controlModeLayout, backButton);
+        settingsLayout.getChildren().addAll(settingsText, volumeSlider, volumeLabel, muteButton, controlModeLayout,
+                backButton);
 
         StackPane settingsRoot = new StackPane();
         settingsRoot.getChildren().addAll(canvas, settingsLayout);
@@ -568,32 +570,44 @@ public class BreakOut extends Application {
         GraphicsContext gc = canvas.getGraphicsContext2D();
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
         tl.setCycleCount(Timeline.INDEFINITE);
-        // Configuration des contrôles en fonction du mode
-        if (isMouseControl) {
-            canvas.setOnMouseMoved(e -> racketXPos = e.getX());
-        } else {
-            canvas.setOnMouseMoved(null); // Désactiver le contrôle souris
-            canvas.setOnKeyPressed(e -> {
-                switch (e.getCode()) {
-                    case LEFT -> racketXPos = Math.max(0, racketXPos - 20); // Déplacer à gauche
-                    case RIGHT -> racketXPos = Math.min(width - racketWidth, racketXPos + 20); // Déplacer à droite
-                }
-            });
-            canvas.setFocusTraversable(true); // Nécessaire pour que le clavier fonctionne
-        }
+
+        // Ajout d'un gestionnaire pour les contrôles clavier
+        Scene gameScene = new Scene(new StackPane(canvas));
+        gameScene.setOnKeyPressed(e -> {
+            switch (e.getCode()) {
+                case LEFT -> leftPressed = true;
+                case RIGHT -> rightPressed = true;
+            }
+        });
+
+        gameScene.setOnKeyReleased(e -> {
+            switch (e.getCode()) {
+                case LEFT -> leftPressed = false;
+                case RIGHT -> rightPressed = false;
+            }
+        });
+
+        // Déplacement fluide basé sur l'état des touches
+        Timeline movementTimeline = new Timeline(new KeyFrame(Duration.millis(10), e -> {
+            if (leftPressed) {
+                racketXPos = Math.max(0, racketXPos - 5); // Ajustez la vitesse ici
+            }
+            if (rightPressed) {
+                racketXPos = Math.min(width - racketWidth, racketXPos + 5); // Ajustez la vitesse ici
+            }
+        }));
+        movementTimeline.setCycleCount(Timeline.INDEFINITE);
+        movementTimeline.play();
 
         canvas.setOnMouseClicked(e -> gameStarted = true);
         stage.setWidth(width);
         stage.setHeight(height);
         stage.setTitle("Breakout");
-        stage.setScene(new Scene(new StackPane(canvas)));
+        stage.setScene(gameScene);
         bricks = listeNiv.getNiveaux(niveau).getBricks();
         stage.show();
         tl.play();
-
     }
-
-
 
     public static void main(String[] args) {
         launch(args);
