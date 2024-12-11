@@ -53,7 +53,7 @@ public class BreakOut extends Application {
     private double ballXSpeed = 1;
     private int ballSize = 10;
     private boolean gameStarted = false;
-    private final int brickRows = 5;// rangee de brique
+    private final int brickRows = 8;// rangee de brique
     private final int brickCols = 12; // colonne
     private final double brickWidth = 80;
     private final double brickHeight = 20;
@@ -73,14 +73,19 @@ public class BreakOut extends Application {
     private boolean leftPressed = false;
     private boolean rightPressed = false;
     private Scene previousScene;
+    private Etat etatJeu = new Etat(null);
 
     public void init() {
         ballXSpeed = listeNiv.getNiveaux(niveau).getSpeed();
         ballYSpeed = listeNiv.getNiveaux(niveau).getSpeed();
+        ballXPos = width / 2;
+        ballYPos = height / 2;
         timeLeft = 300;
         racketWidth = racketWidthInit;
         vie = 2;
         ballStrength = 1;
+        score = 0;
+        listeNiv.getNiveaux(niveau).genereBricks();
     }
 
     public void bonus() {
@@ -187,20 +192,14 @@ public class BreakOut extends Application {
                     vie--;
                 } else {
                     gameStarted = false;
-                    listeNiv.getNiveaux(niveau).genereBricks(); // regénère un niveau
-                    score = 0;
+
                 }
             }
 
-            if (listeNiv.getNiveaux(niveau).finished()) {
-
-            }
         } else {
             gc.setStroke(Color.WHITE);
             gc.setTextAlign(TextAlignment.CENTER);
             gc.strokeText("Cliquez pour démarrer", width / 2, height / 2);
-            ballXPos = width / 2;
-            ballYPos = height / 2;
             init();
         }
 
@@ -226,7 +225,7 @@ public class BreakOut extends Application {
     }
 
     // Configuration de la scène de Menu
-    private void setupMenuScene(Stage stage) {
+    public void setupMenuScene(Stage stage) {
         backgroundImage = new Image(getClass().getResource("/background.jpeg").toExternalForm());
         Canvas canvas = new Canvas(width, height);
         GraphicsContext gc = canvas.getGraphicsContext2D();
@@ -366,7 +365,7 @@ public class BreakOut extends Application {
     }
 
     // Configuration de la scène des niveaux
-    private void setupLevelScene(Stage stage) {
+    public void setupLevelScene(Stage stage) {
         backgroundImage = new Image(getClass().getResource("/background.jpeg").toExternalForm());
         Canvas canvas = new Canvas(width, height);
         GraphicsContext gc = canvas.getGraphicsContext2D();
@@ -607,6 +606,25 @@ public class BreakOut extends Application {
         bricks = listeNiv.getNiveaux(niveau).getBricks();
         stage.show();
         tl.play();
+    }
+
+    void verifPassage() {
+        if (listeNiv.getNiveaux(niveau).finished()) {
+            niveau++;
+
+            if (niveau > 10) {
+                niveau = 1; // ou le niveau mystere
+            }
+
+            etatJeu.setGagne(true); // etat gagne , donc appel de de gag,e a partir de la classe gagne
+
+        }
+    }
+
+    void verifPerdu() {
+        if (vie <= 0 || timeLeft <= 0) {
+            etatJeu.setPerdu(true);
+        }
     }
 
     public static void main(String[] args) {

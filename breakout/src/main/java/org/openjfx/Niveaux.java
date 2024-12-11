@@ -9,7 +9,7 @@ public class Niveaux {
     private Image fond;
     private Random rand = new Random();
     private static int col = 12;
-    private static int row = 5;
+    private static int row = 8;
     private boolean locked;
     private double speed;
 
