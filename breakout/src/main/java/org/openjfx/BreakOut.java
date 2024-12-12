@@ -1,5 +1,6 @@
 package org.openjfx;
 
+import java.util.List;
 import java.util.Random;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -36,7 +37,7 @@ public class BreakOut extends Application {
     private static final int width = 1024;
     private static final int height = 768;
     private Image backgroundImage;
-    private Scene menuScene, levelScene, settingsScene;
+    private Scene menuScene, levelScene, settingsScene, previousScene;
     private MediaPlayer mediaPlayer;
     private Image muteIconImage;
     private Image unmuteIconImage;
@@ -44,7 +45,7 @@ public class BreakOut extends Application {
     private int racketWidthInit = 50; // largeur raquette initale
     private int racketWidth = racketWidthInit; // largeur raquette
     private int racketHeight = 10; // longueur de la raquette
-    private double racketXPos = width / 2.;
+    private double racketXPos = width / 2;
     private double racketYPos = height - 40;
     private double ballXPos = width / 2;
     private double ballYPos = height / 2;
@@ -72,7 +73,6 @@ public class BreakOut extends Application {
     private boolean isMouseControl = false;
     private boolean leftPressed = false;
     private boolean rightPressed = false;
-    private Scene previousScene;
     private Etat etatJeu = new Etat(null);
 
     public void init() {
@@ -82,6 +82,8 @@ public class BreakOut extends Application {
         ballYPos = height / 2;
         timeLeft = 300;
         racketWidth = racketWidthInit;
+        racketXPos = width / 2;
+        racketYPos = height - 40;
         vie = 2;
         ballStrength = 1;
         score = 0;
@@ -106,7 +108,7 @@ public class BreakOut extends Application {
         }
     }
 
-    private void run(GraphicsContext gc) {
+    private void run(GraphicsContext gc, Stage stage) {
         // black background: TODO add better graphics using layers.
         gc.drawImage(backgroundImage, 0, 0, width, height);
         gc.setFill(Color.WHITE);
@@ -116,6 +118,7 @@ public class BreakOut extends Application {
         if (gameStarted) {
             gc.fillText("Score: " + score, 100, height - 100);
             gc.fillText("Vie restantes : " + (vie + 1), 100, height - 50);
+            gc.fillText("Vitesse de balle: " + ballXSpeed +"  "+ ballYSpeed, 100, height - 150);
             ballXPos += ballXSpeed;
             ballYPos += ballYSpeed;
             gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
@@ -168,16 +171,6 @@ public class BreakOut extends Application {
                 ballYSpeed = -ballYSpeed; // Rebond vertical en haut de l'écran
             }
 
-            if (ballYPos > height) {
-                if (vie > 0) { // remets une balle s'il reste des vies
-                    ballXPos = width / 2;
-                    ballYPos = height / 2;
-                    vie--;
-                } else {
-                    gameStarted = false; // Fin de partie si la balle dépasse l'écran en bas
-                    vie = 2;
-                }
-            }
             // collision raquette
             if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
                     ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
@@ -185,14 +178,15 @@ public class BreakOut extends Application {
 
                 ballYSpeed = -ballYSpeed; // Rebond de la balle
             }
-            if (ballYPos > racketYPos) { // si la balle sors de l'écran par le bas
-                if (vie > 0) { // vérifie s'il reste des vies
+            if (ballYPos > height) { // si la balle sors de l'écran par le bas
+                if (vie > 0) { // remets une balle s'il reste des vies
                     ballXPos = width / 2;
                     ballYPos = height / 2;
                     vie--;
                 } else {
+                    sauveScoreJeu();
+                    stage.setScene(menuScene);
                     gameStarted = false;
-
                 }
             }
 
@@ -265,9 +259,11 @@ public class BreakOut extends Application {
             stage.setScene(settingsScene); // Aller à la scène des paramètres
         });
 
+        VBox tropheeBox = TableauHighscores.afficherHighscore();
+
         // Mise en page du menu
         StackPane menuRoot = new StackPane();
-        menuRoot.getChildren().addAll(canvas, titleText, startButton, exitButton, settingsButton);
+        menuRoot.getChildren().addAll(canvas, titleText, tropheeBox, startButton, exitButton, settingsButton);
         menuRoot.setStyle("-fx-background-color: black;");
 
         StackPane.setAlignment(titleText, javafx.geometry.Pos.CENTER);
@@ -567,7 +563,7 @@ public class BreakOut extends Application {
         niveau = levelNumber;
         Canvas canvas = new Canvas(width, height);
         GraphicsContext gc = canvas.getGraphicsContext2D();
-        Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
+        Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc, stage)));
         tl.setCycleCount(Timeline.INDEFINITE);
 
         // Ajout d'un gestionnaire pour les contrôles clavier
@@ -611,6 +607,7 @@ public class BreakOut extends Application {
     void verifPassage() {
         if (listeNiv.getNiveaux(niveau).finished()) {
             niveau++;
+            gameStarted = false;
 
             if (niveau > 10) {
                 niveau = 1; // ou le niveau mystere
@@ -625,6 +622,13 @@ public class BreakOut extends Application {
         if (vie <= 0 || timeLeft <= 0) {
             etatJeu.setPerdu(true);
         }
+    }
+
+    private void sauveScoreJeu() {
+        List<Integer> listeScores = Score.ajoutScores();
+        listeScores.add(score);
+        Score.sauveScores(listeScores);
+        System.out.println("Score obtenu : " + score);
     }
 
     public static void main(String[] args) {

@@ -81,7 +81,7 @@ public class Niveaux {
     }
 
     public double getBallSpeed(int level) {
-        switch (level) {
+        switch (level - 1) {
             case 1:
                 return 2;
             case 2:
