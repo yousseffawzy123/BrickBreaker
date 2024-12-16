@@ -67,13 +67,17 @@ public class TableauHighscores {
             System.err.println("Erreur : l'image 'supprimer.png' n'a pas été trouvée." +e.getMessage());
         }
 
-        HBox suppScoresBox = new HBox(); //pr positionnement bouton supp 
-        suppScoresBox.setAlignment(Pos.CENTER_RIGHT);
-        suppScoresBox.getChildren().add(suppScores);
-        
-        VBox box = new VBox(20);
-        box.setAlignment(Pos.CENTER);
-        box.getChildren().addAll(titre, podiumBox, suppScoresBox);
+        StackPane.setAlignment(suppScores, Pos.BOTTOM_RIGHT); //croix en bas à droite
+        StackPane suppScoresBouton = new StackPane();
+        suppScoresBouton.getChildren().add(suppScores);
+        suppScoresBouton.setAlignment(Pos.BOTTOM_RIGHT); // bouton en bas droite du SP
+
+        VBox contBox = new VBox(20); //conteneur vertical pr pod et titre
+        contBox.setAlignment(Pos.CENTER);
+        contBox.getChildren().addAll(titre, podiumBox);
+
+        StackPane box = new StackPane();
+        box.getChildren().addAll(contBox, suppScoresBouton);
      
         Scene highscoreScene = new Scene(box, 300, 400);
         highscoreStage.setScene(highscoreScene);
