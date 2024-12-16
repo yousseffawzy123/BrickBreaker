@@ -48,11 +48,12 @@ public class BreakOut extends Application {
 
         StackPane root = new StackPane(); //pr l'icone trophée
 
+        VBox tropheeBox = TableauHighscores.afficherHighscore();
+        
         Canvas canvas = new Canvas(width, height);
         root.getChildren().add(canvas); //pr hS
-
-        VBox tropheeBox = TableauHighscores.afficherHighscore();
         root.getChildren().add(tropheeBox);
+        
 
         GraphicsContext gc = canvas.getGraphicsContext2D();
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc)));
