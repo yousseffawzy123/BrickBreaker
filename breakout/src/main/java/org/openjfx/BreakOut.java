@@ -5,15 +5,9 @@ import java.util.List;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.Button;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -48,7 +42,7 @@ public class BreakOut extends Application {
 
         StackPane root = new StackPane(); //pr l'icone trophée
 
-        VBox tropheeBox = TableauHighscores.afficherHighscoreMenu();
+        VBox tropheeBox = TableauHighscores.afficherHighscore();
         
         Canvas canvas = new Canvas(width, height);
         root.getChildren().add(canvas); //pr hS
