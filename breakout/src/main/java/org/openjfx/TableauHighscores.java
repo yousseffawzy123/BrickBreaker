@@ -1,14 +1,19 @@
 package org.openjfx;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -19,7 +24,7 @@ import javafx.stage.Stage;
 
 public class TableauHighscores {
 
-    public static void afficheHighscores() {
+    public static void afficheHighscores() { //affiche le tableau
         Font policeCustom = Font.loadFont(TableauHighscores.class.getResource("/Bangers-Regular.ttf").toExternalForm(), 30);
         List<Integer> scores = Score.ajoutScores();
 
@@ -46,12 +51,34 @@ public class TableauHighscores {
             podiumBox.getChildren().add(creationPodium(i+1, scores.get(i), policeCustom));
         }
 
+        Button suppScores = new Button();
+        suppScores.setStyle("-fx-background-color: transparent;");
+        suppScores.setOnAction(e -> {
+                Score.sauveScores(new ArrayList<>());
+                highscoreStage.close();
+            
+            }
+        );
+
+        try {
+            Image imgSupp = new Image(TableauHighscores.class.getResource("/images/supp.png").toExternalForm());
+            ImageView supprimerView = new ImageView(imgSupp);
+            supprimerView.setFitWidth(30);
+            supprimerView.setFitHeight(30);
+            suppScores.setGraphic(supprimerView);
+        } catch (NullPointerException e) {
+            System.err.println("Erreur : l'image 'supprimer.png' n'a pas été trouvée." +e.getMessage());
+        }
+
+        HBox suppScoresBox = new HBox(); //pr positionnement bouton supp 
+        suppScoresBox.setAlignment(Pos.CENTER_RIGHT);
+        suppScoresBox.getChildren().add(suppScores);
+        
         VBox box = new VBox(20);
         box.setAlignment(Pos.CENTER);
-        box.getChildren().addAll(titre, podiumBox);
+        box.getChildren().addAll(titre, podiumBox, suppScoresBox);
      
         Scene highscoreScene = new Scene(box, 300, 400);
-
         highscoreStage.setScene(highscoreScene);
         highscoreStage.show();
     }
@@ -82,7 +109,7 @@ public class TableauHighscores {
         return podiumPile;
     }
 
-    public static VBox afficherHighscore() {
+    public static VBox afficherHighscore() { //affiche sur le menu 
         VBox tropheeBox = new VBox(10);
         tropheeBox.setPadding(new Insets(10));
         tropheeBox.setAlignment(Pos.TOP_LEFT);
@@ -97,12 +124,11 @@ public class TableauHighscores {
             tropheeView.setFitHeight(50);
             trophee.setGraphic(tropheeView);
         } catch (NullPointerException e) {
-            System.err.println("Erreur : l'image 'trophy-star.png' n'a pas été trouvée.");
+            System.err.println("Erreur : l'image 'trophy-star.png' n'a pas été trouvée." + e.getMessage());
         }
 
         trophee.setOnAction(e -> afficheHighscores());
         tropheeBox.getChildren().add(trophee);
-
         return tropheeBox;
     }
 
