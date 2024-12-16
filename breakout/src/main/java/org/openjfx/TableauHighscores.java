@@ -106,7 +106,7 @@ public class TableauHighscores {
         return podiumPile;
     }
 
-    public static VBox afficherHighscore() { //affiche sur le menu 
+    public static VBox afficherHighscoreMenu() { //affiche sur le menu icône trophée
         VBox tropheeBox = new VBox(10);
         tropheeBox.setPadding(new Insets(10));
         tropheeBox.setAlignment(Pos.TOP_LEFT);

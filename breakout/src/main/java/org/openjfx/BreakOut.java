@@ -42,7 +42,7 @@ public class BreakOut extends Application {
 
         StackPane root = new StackPane(); //pr l'icone trophée
 
-        VBox tropheeBox = TableauHighscores.afficherHighscore();
+        VBox tropheeBox = TableauHighscores.afficherHighscoreMenu();
         
         Canvas canvas = new Canvas(width, height);
         root.getChildren().add(canvas); //pr hS
