@@ -11,6 +11,7 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.image.Image;
 import javafx.scene.layout.GridPane;
@@ -112,6 +113,25 @@ public class BreakOut extends Application {
         }
     }
 
+    public void startChronometer(Label chronoLabel) {
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.seconds(1), event -> {
+                    timeLeft--;// maj du temps qui rest
+                    updateChrono(chronoLabel); // maj affichage du chrono
+                }));
+        timeline.setCycleCount(Timeline.INDEFINITE); // Répéter indéfiniment
+        timeline.play(); // dmr le chronomètre
+    }
+
+    public void updateChrono(Label chronoLabel) {
+        int minutes = timeLeft / 60;
+        int seconds = timeLeft % 60;
+
+        // affichage du temps restant
+        String timeString = String.format("%02d:%02d", minutes, seconds); // mode d'affichage
+        chronoLabel.setText(timeString); // Met à jour le label avec le chrono
+    }
+
     private void run(GraphicsContext gc, Stage stage) {
         // black background: TODO add better graphics using layers.
         gc.drawImage(backgroundImage, 0, 0, width, height);
@@ -190,14 +210,10 @@ public class BreakOut extends Application {
                     ballYSpeed = -ballYSpeed; // faire redémarrer la balle sur la raquette
                     vie--;
                 } else {
-                    sauveScoreJeu();
-                    gameStarted = false;// arreter le jeu
-                    tl.stop();// arreter les timelines tl et movementTimeline pour qu'elles n'accelerent pas
-                    movementTimeline.stop();
-                    stage.setScene(menuScene);// revenir au menu principal
-
+                    verifPerdu(stage);
                 }
             }
+            verifPerdu(stage);
 
         } else {
             gc.setStroke(Color.WHITE);
@@ -577,12 +593,21 @@ public class BreakOut extends Application {
         tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc, stage)));
         tl.setCycleCount(Timeline.INDEFINITE);
         Scene gameScene = new Scene(new StackPane(canvas));
-        
-        if(isMouseControl){
-            canvas.setOnMouseMoved(e ->  racketXPos  = e.getX());
-        }else{
+
+        // cree le chrono label
+        Label chronoLabel = new Label();
+        chronoLabel.setFont(Font.font(25));
+        chronoLabel.setTextFill(Color.WHITE);
+        chronoLabel.setLayoutX(width - 100);
+        chronoLabel.setLayoutY(height - 50);
+        // dmr le chrono
+        startChronometer(chronoLabel);
+
+        if (isMouseControl) {
+            canvas.setOnMouseMoved(e -> racketXPos = e.getX());
+        } else {
             // Ajout d'un gestionnaire pour les contrôles clavier
-            
+
             gameScene.setOnKeyPressed(e -> {
                 switch (e.getCode()) {
                     case LEFT -> leftPressed = true;
@@ -596,7 +621,7 @@ public class BreakOut extends Application {
                     case RIGHT -> rightPressed = false;
                 }
             });
-        }   
+        }
 
         // Déplacement fluide basé sur l'état des touches
         movementTimeline = new Timeline(new KeyFrame(Duration.millis(10), e -> {
@@ -635,9 +660,13 @@ public class BreakOut extends Application {
         }
     }
 
-    void verifPerdu() {
+    void verifPerdu(Stage stage) {
         if (vie <= 0 || timeLeft <= 0) {
-            etatJeu.setPerdu(true);
+            sauveScoreJeu();
+            gameStarted = false;// arreter le jeu
+            tl.stop();// arreter les timelines tl et movementTimeline pour qu'elles n'accelerent pas
+            movementTimeline.stop();
+            stage.setScene(menuScene);// revenir au menu principal
         }
     }
 
