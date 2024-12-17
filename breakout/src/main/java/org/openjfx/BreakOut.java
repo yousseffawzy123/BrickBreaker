@@ -2,6 +2,8 @@ package org.openjfx;
 
 import java.util.List;
 import java.util.Random;
+
+import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
@@ -74,6 +76,8 @@ public class BreakOut extends Application {
     private boolean leftPressed = false;
     private boolean rightPressed = false;
     private Etat etatJeu = new Etat(null);
+    private Timeline tl;
+    private Timeline movementTimeline;
 
     public void init() {
         ballXSpeed = listeNiv.getNiveaux(niveau).getSpeed();
@@ -118,7 +122,6 @@ public class BreakOut extends Application {
         if (gameStarted) {
             gc.fillText("Score: " + score, 100, height - 100);
             gc.fillText("Vie restantes : " + (vie + 1), 100, height - 50);
-            gc.fillText("Vitesse de balle: " + ballXSpeed +"  "+ ballYSpeed, 100, height - 150);
             ballXPos += ballXSpeed;
             ballYPos += ballYSpeed;
             gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
@@ -185,8 +188,11 @@ public class BreakOut extends Application {
                     vie--;
                 } else {
                     sauveScoreJeu();
-                    stage.setScene(menuScene);
-                    gameStarted = false;
+                    gameStarted = false;// arreter le jeu
+                    tl.stop();// arreter les timelines tl et movementTimeline pour qu'elles n'accelerent pas
+                    movementTimeline.stop();
+                    stage.setScene(menuScene);// revenir au menu principal
+
                 }
             }
 
@@ -561,9 +567,11 @@ public class BreakOut extends Application {
     // Méthode pour démarrer un niveau
     private void startLevel(int levelNumber, Stage stage) {
         niveau = levelNumber;
+        leftPressed = false;
+        rightPressed = false;
         Canvas canvas = new Canvas(width, height);
         GraphicsContext gc = canvas.getGraphicsContext2D();
-        Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc, stage)));
+        tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc, stage)));
         tl.setCycleCount(Timeline.INDEFINITE);
 
         // Ajout d'un gestionnaire pour les contrôles clavier
@@ -583,7 +591,7 @@ public class BreakOut extends Application {
         });
 
         // Déplacement fluide basé sur l'état des touches
-        Timeline movementTimeline = new Timeline(new KeyFrame(Duration.millis(10), e -> {
+        movementTimeline = new Timeline(new KeyFrame(Duration.millis(10), e -> {
             if (leftPressed) {
                 racketXPos = Math.max(0, racketXPos - 5); // Ajustez la vitesse ici
             }
@@ -592,7 +600,6 @@ public class BreakOut extends Application {
             }
         }));
         movementTimeline.setCycleCount(Timeline.INDEFINITE);
-        movementTimeline.play();
 
         canvas.setOnMouseClicked(e -> gameStarted = true);
         stage.setWidth(width);
@@ -601,6 +608,8 @@ public class BreakOut extends Application {
         stage.setScene(gameScene);
         bricks = listeNiv.getNiveaux(niveau).getBricks();
         stage.show();
+
+        movementTimeline.play();
         tl.play();
     }
 
