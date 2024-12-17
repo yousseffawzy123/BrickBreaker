@@ -21,7 +21,7 @@ public class Niveaux {
     }
 
     public void genereBricks() { // Fonction qui permet de generer le tableau de brique selon la difficulté
-        switch (this.difficulte - 1) {
+        switch (this.difficulte) {
             case 1:
                 genereNiv1();
                 break;

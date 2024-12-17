@@ -8,11 +8,11 @@ public class Bricks { // Class qui gère les bricks
     private int color; // variable qui gère la couleur de la brick
     private boolean presence; // gere la presence de la bricks
     private boolean bonus; // savoir si la brique dois donner un bonus
-    private static Image jauneClaire = new Image(Bricks.class.getResource("/images/rosePale.png").toString()); // texture de la brick jaune claire
-    private static Image jaune = new Image(Bricks.class.getResource("/images/roseClaire.png").toString()); // texture de la brick jaune
-    private static Image orange = new Image(Bricks.class.getResource("/images/rose.png").toString()); // texture de la brick orange
-    private static Image rouge = new Image(Bricks.class.getResource("/images/violet.png").toString()); // texture de la brick deepslate
-    private static Image darkred = new Image(Bricks.class.getResource("/images/violetFonce.png").toString()); // texture de la brick darkred
+    private static Image rosePale = new Image(Bricks.class.getResource("/images/rosePale.png").toString()); // texture de la brick jaune claire
+    private static Image roseClaire = new Image(Bricks.class.getResource("/images/roseClaire.png").toString()); // texture de la brick jaune
+    private static Image rose = new Image(Bricks.class.getResource("/images/rose.png").toString()); // texture de la brick orange
+    private static Image violet = new Image(Bricks.class.getResource("/images/violet.png").toString()); // texture de la brick deepslate
+    private static Image violetFonce = new Image(Bricks.class.getResource("/images/violetFonce.png").toString()); // texture de la brick darkred
     private static Image pierre = new Image(Bricks.class.getResource("/images/default.png").toString()); // texture de la brick pierre incassable
     private static Image blanc = new Image(Bricks.class.getResource("/images/default.png").toString());
 
@@ -20,7 +20,7 @@ public class Bricks { // Class qui gère les bricks
         Random rand = new Random(); // int color
         this.presence = presence;
         this.color = color;
-        if (rand.nextDouble() < 0.1) {
+        if (rand.nextDouble() < 0.15) {
             this.bonus = true;
         }
 
@@ -45,18 +45,19 @@ public class Bricks { // Class qui gère les bricks
 
 
     public Image bricksImage() { // renvoie une instance d'Image selon la variable color de l'instance
+        if(this.bonus){return Bricks.pierre;}
         switch (this.color) {
 
             case 0:
-                return Bricks.jauneClaire;
+                return Bricks.rosePale;
             case 1:
-                return Bricks.jaune;
+                return Bricks.roseClaire;
             case 2:
-                return Bricks.orange;
+                return Bricks.rose;
             case 3:
-                return Bricks.rouge;
+                return Bricks.violet;
             case 4:
-                return Bricks.darkred;
+                return Bricks.violetFonce;
             case 5:
                 return Bricks.pierre;
             default:

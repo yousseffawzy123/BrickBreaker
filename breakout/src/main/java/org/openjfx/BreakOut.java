@@ -104,7 +104,7 @@ public class BreakOut extends Application {
                 vie++;
                 break;
             case 2:// augmente la taille de la rackette
-                racketWidth += 10;
+                racketWidth += 50;
                 break;
             case 3:// augmente la force de la balle
                 ballStrength++;
@@ -121,7 +121,9 @@ public class BreakOut extends Application {
 
         if (gameStarted) {
             gc.fillText("Score: " + score, 100, height - 100);
-            gc.fillText("Vie restantes : " + (vie + 1), 100, height - 50);
+            gc.fillText("Vie restantes: " + (vie + 1), 100, height - 50);
+            gc.fillText("Temps: " + timeLeft, 100, height - 150);
+            gc.fillText("Force: " + ballStrength, 100, height - 200);
             ballXPos += ballXSpeed;
             ballYPos += ballYSpeed;
             gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
@@ -183,8 +185,9 @@ public class BreakOut extends Application {
             }
             if (ballYPos > height) { // si la balle sors de l'écran par le bas
                 if (vie > 0) { // remets une balle s'il reste des vies
-                    ballXPos = width / 2;
-                    ballYPos = height / 2;
+                    ballXPos = racketXPos;
+                    ballYPos = racketYPos - 20;
+                    ballYSpeed = -ballYSpeed; // faire redémarrer la balle sur la raquette
                     vie--;
                 } else {
                     sauveScoreJeu();
@@ -429,7 +432,7 @@ public class BreakOut extends Application {
                 levelButton.setStyle(
                         "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 24px; -fx-background-radius: 15;");
                 int levelIndex = i;
-                levelButton.setOnAction(e -> startLevel(levelIndex + 1, stage)); // Démarrer le niveau
+                levelButton.setOnAction(e -> startLevel(levelIndex, stage)); // Démarrer le niveau
                 gridPane.add(levelButton, i % 3, i / 3);
             }
         }
@@ -573,22 +576,27 @@ public class BreakOut extends Application {
         GraphicsContext gc = canvas.getGraphicsContext2D();
         tl = new Timeline(new KeyFrame(Duration.millis(10), e -> run(gc, stage)));
         tl.setCycleCount(Timeline.INDEFINITE);
-
-        // Ajout d'un gestionnaire pour les contrôles clavier
         Scene gameScene = new Scene(new StackPane(canvas));
-        gameScene.setOnKeyPressed(e -> {
-            switch (e.getCode()) {
-                case LEFT -> leftPressed = true;
-                case RIGHT -> rightPressed = true;
-            }
-        });
+        
+        if(isMouseControl){
+            canvas.setOnMouseMoved(e ->  racketXPos  = e.getX());
+        }else{
+            // Ajout d'un gestionnaire pour les contrôles clavier
+            
+            gameScene.setOnKeyPressed(e -> {
+                switch (e.getCode()) {
+                    case LEFT -> leftPressed = true;
+                    case RIGHT -> rightPressed = true;
+                }
+            });
 
-        gameScene.setOnKeyReleased(e -> {
-            switch (e.getCode()) {
-                case LEFT -> leftPressed = false;
-                case RIGHT -> rightPressed = false;
-            }
-        });
+            gameScene.setOnKeyReleased(e -> {
+                switch (e.getCode()) {
+                    case LEFT -> leftPressed = false;
+                    case RIGHT -> rightPressed = false;
+                }
+            });
+        }   
 
         // Déplacement fluide basé sur l'état des touches
         movementTimeline = new Timeline(new KeyFrame(Duration.millis(10), e -> {
