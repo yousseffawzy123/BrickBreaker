@@ -265,7 +265,7 @@ public class BreakOut extends Application {
             stage.setScene(settingsScene); // Aller à la scène des paramètres
         });
 
-        VBox tropheeBox = TableauHighscores.afficherHighscore();
+        VBox tropheeBox = TableauHighscores.afficherHighscoreMenu();
 
         // Mise en page du menu
         StackPane menuRoot = new StackPane();
