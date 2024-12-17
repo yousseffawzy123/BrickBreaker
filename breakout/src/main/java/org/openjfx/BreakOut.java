@@ -1,7 +1,9 @@
 package org.openjfx;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import javafx.animation.Animation;
@@ -9,10 +11,13 @@ import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Application;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.image.Image;
@@ -83,6 +88,7 @@ public class BreakOut extends Application {
     private Timeline movementTimeline;
     private List<Laser> lasers = new ArrayList<>();
     private boolean laserActive = false;
+    private Color couleur= Color.WHITE;
 
     public class Laser { // initalisation du laser
 
@@ -227,6 +233,7 @@ public class BreakOut extends Application {
             gc.fillText("Force: " + ballStrength, 100, height - 200);
             ballXPos += ballXSpeed;
             ballYPos += ballYSpeed;
+            gc.setFill(couleur);
             gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
             // collision mur
             for (int i = 0; i < brickRows; i++) {
@@ -619,6 +626,43 @@ public class BreakOut extends Application {
             }
         });
 
+        // menu déroulant pour choisir la couleur
+    Text colorLabel = new Text("Choose Color:");
+    colorLabel.setFill(Color.WHITE);
+    colorLabel.setFont(Font.font(20));
+
+    // creer une liste de couleurs prédéfinies
+    ObservableList<String> colorNames = FXCollections.observableArrayList(
+            "Blanc","Vert","Bleu","Jaune","Violet","Orange","Noir","Rouge");
+
+    Map<String, Color> colorMap = new HashMap<>();
+    colorMap.put("Blanc", Color.WHITE);
+    colorMap.put("Vert", Color.GREEN);
+    colorMap.put("Bleu", Color.BLUE);
+    colorMap.put("Jaune", Color.YELLOW);
+    colorMap.put("Violet", Color.PURPLE);
+    colorMap.put("Orange", Color.ORANGE);
+    colorMap.put("Noir",Color.BLACK);
+    colorMap.put("Rouge",Color.RED);
+
+    // creer un ComboBox pour afficher la liste des couleurs
+    ComboBox<String> colorComboBox = new ComboBox<>(colorNames);
+    colorComboBox.setValue(colorNames.get(0)); // valeur par défaut
+    colorComboBox.setMaxWidth(150);
+
+    // recuperer la couleur
+    colorComboBox.setOnAction(e -> {
+        String selectedColorName = colorComboBox.getValue();
+        Color selectedColor = colorMap.get(selectedColorName);
+        couleur=selectedColor;
+        colorLabel.setFill(selectedColor);
+    });
+
+    // layout pour la couleur
+    VBox colorLayout = new VBox(10);
+    colorLayout.setAlignment(Pos.CENTER);
+    colorLayout.getChildren().addAll(colorLabel, colorComboBox);
+
         Text controlModeLabel = new Text("Control Mode:");
         controlModeLabel.setFill(Color.WHITE);
         controlModeLabel.setFont(Font.font(20));
@@ -655,7 +699,7 @@ public class BreakOut extends Application {
         // Mise en page de la scène de paramètres
         VBox settingsLayout = new VBox(20);
         settingsLayout.setAlignment(Pos.CENTER);
-        settingsLayout.getChildren().addAll(settingsText, volumeSlider, volumeLabel, muteButton, controlModeLayout,
+        settingsLayout.getChildren().addAll(settingsText, volumeSlider, volumeLabel, muteButton, controlModeLayout,colorLayout,
                 backButton);
 
         StackPane settingsRoot = new StackPane();
