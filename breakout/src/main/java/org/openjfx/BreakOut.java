@@ -117,38 +117,42 @@ public class BreakOut extends Application {
                         if (this.laserXPos + laserWidth >= brickX &&
                                 this.laserXPos <= brickX + brickWidth &&
                                 this.laserYPos <= brickY + brickHeight) {
-                                    if (bricks[i][j].getColor() != 5) { // vérifie si la brick est incassable
-                                        if (bricks[i][j].getColor() - ballStrength < 0) { // vérifie si la brick doit se casser
-                                            bricks[i][j].setPresence(false); // fais disparaître la brick
-                                            brickCassePlayer.seek(brickCassePlayer.getStartTime()); // revenir au début du son
-                                            brickCassePlayer.play(); // jouer le son de la brique qui se casse
-                                        } else {
-                                            bricks[i][j].setColor(bricks[i][j].getColor() - ballStrength); // diminue le niveau
-                                            // de la brick
-                                        }
-                                        score += 10;
+                            if (bricks[i][j].getColor() != 5) { // vérifie si la brick est incassable
+                                if (bricks[i][j].getColor() - ballStrength < 0) { // vérifie si la brick doit se casser
+                                    bricks[i][j].setPresence(false); // fais disparaître la brick
+                                    brickCassePlayer.seek(brickCassePlayer.getStartTime()); // revenir au début du son
+                                    brickCassePlayer.play(); // jouer le son de la brique qui se casse
+                                } else {
+                                    bricks[i][j].setColor(bricks[i][j].getColor() - ballStrength); // diminue le niveau
+                                    // de la brick
+                                }
+                                score += 10;
+                            }
                         }
                     }
                 }
             }
-        }
 
+        }
     }
 
     public void activeLaser() { // fonction qui tire le laser
-        if (!laserActive) { // si le laser n'a pas déjà été utilisé ou que le temps passé pour l'utiliser s'est écoulé alors
-        laserActive = true;
-        lasers.add(new Laser(racketXPos, racketYPos - racketHeight / 2)); // tirer le laser
-        
-        // Création de la timeline pour appeler la fonction régulièrement pendant 5 secondes
-        Timeline laserTimeline = new Timeline(new KeyFrame(Duration.millis(500), e -> {
-            lasers.add(new Laser(racketXPos, racketYPos - racketHeight / 2)); // Tirer un laser à chaque "tick" de la timeline
-        }));
-        
-        laserTimeline.setCycleCount(5); // Cela va appeler la fonction 10 fois (toutes les 500ms pendant 5 secondes)
-        laserTimeline.setOnFinished(e -> laserActive = false); // Après 5 secondes, rendre le laser inactif
-        laserTimeline.play(); // Lancer la timeline
-    }
+        if (!laserActive) { // si le laser n'a pas déjà été utilisé ou que le temps passé pour l'utiliser
+                            // s'est écoulé alors
+            laserActive = true;
+            lasers.add(new Laser(racketXPos, racketYPos - racketHeight / 2)); // tirer le laser
+
+            // Création de la timeline pour appeler la fonction régulièrement pendant 5
+            // secondes
+            Timeline laserTimeline = new Timeline(new KeyFrame(Duration.millis(500), e -> {
+                lasers.add(new Laser(racketXPos, racketYPos - racketHeight / 2)); // Tirer un laser à chaque "tick" de
+                                                                                  // la timeline
+            }));
+
+            laserTimeline.setCycleCount(5); // Cela va appeler la fonction 10 fois (toutes les 500ms pendant 5 secondes)
+            laserTimeline.setOnFinished(e -> laserActive = false); // Après 5 secondes, rendre le laser inactif
+            laserTimeline.play(); // Lancer la timeline
+        }
     }
 
     public void init() {
@@ -235,12 +239,11 @@ public class BreakOut extends Application {
                 }
             }
 
-            for (Laser laser: lasers){
+            for (Laser laser : lasers) {
                 laser.move();
                 laser.draw(gc);
                 laser.checkCollision(bricks);
             }
-
 
             for (int i = 0; i < brickRows; i++) {
                 for (int j = 0; j < brickCols; j++) {
