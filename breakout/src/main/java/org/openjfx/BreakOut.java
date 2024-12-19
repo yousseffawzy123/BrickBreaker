@@ -307,7 +307,6 @@ public class BreakOut extends Application {
                     verifPerdu(stage);
                 }
             }
-            verifPerdu(stage);
 
         } else {
             gc.setStroke(Color.WHITE);
@@ -793,6 +792,7 @@ public class BreakOut extends Application {
 
     void verifPerdu(Stage stage) {
         if (vie <= 0 || timeLeft <= 0) {
+            etatJeu.setPerdu(true);
             sauveScoreJeu();
             gameStarted = false;// arreter le jeu
             tl.stop();// arreter les timelines tl et movementTimeline pour qu'elles n'accelerent pas
