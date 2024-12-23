@@ -10,16 +10,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class ScoreTest {
-    private static final String SCORE_FICHIER="scoresTest.json";
+    private static final String SCORE_FICHIER_TEST="scoresTest.json";
     private File scoreFichier;
 
     @BeforeEach
     void setUp() { //avt chaque début de test, on s'assure d'utiliser un nv fichier
-        scoreFichier = new File(SCORE_FICHIER);
+        scoreFichier=new File(SCORE_FICHIER_TEST);
         if(scoreFichier.exists()) {
             scoreFichier.delete();
         }
     }
+
 
     @AfterEach
     void effacer() {
@@ -39,9 +40,9 @@ public class ScoreTest {
         List<Integer> readScores = Score.ajoutScores();
 
         assertEquals(3, readScores.size()); //nb de scores enregistrés, bien égal à 3
-        assertEquals(10, readScores.get(0));
-        assertEquals(100, readScores.get(1));
-        assertEquals(1000, readScores.get(2));
+        for (int i = 0; i < scores.size(); i++) {
+            assertEquals(scores.get(i), readScores.get(i));
+        }
     }
 
     @Test
@@ -50,16 +51,19 @@ public class ScoreTest {
         scores.add(10);
         scores.add(100);
         scores.add(1000);
-
         Score.sauveScores(scores);
 
-        assertTrue(scoreFichier.exists());
+        File fichier = new File(SCORE_FICHIER_TEST);
+
+        assertTrue(fichier.exists());
 
         List<Integer> readScores =Score.ajoutScores();
+        System.out.println("Scores lus : " + readScores);
+        
         assertEquals(3, readScores.size()); //nb de scores enregistrés, bien égal à 3
-        assertEquals(10, readScores.get(0));
-        assertEquals(100, readScores.get(1));
-        assertEquals(1000, readScores.get(2));
+        for (int i = 0; i < scores.size(); i++) {
+            assertEquals(scores.get(i), readScores.get(i), "Le score à l'index " + i + " ne correspond pas");
+        }
     }
 
     @Test
@@ -80,9 +84,16 @@ public class ScoreTest {
         List<Integer> readScores = Score.ajoutScores();
 
         assertEquals(4, readScores.size());
-        assertEquals(10, readScores.get(0));
-        assertEquals(100, readScores.get(1));
-        assertEquals(20, readScores.get(2));
-        assertEquals(200, readScores.get(3));
+        for (int i = 0; i < scores.size(); i++) {
+            assertEquals(scores.get(i), readScores.get(i));
+        }
+    }
+
+    @Test
+    void testAjoutScoresVide() { //test avc une liste vide
+        List<Integer> scores = new ArrayList<>();
+        Score.sauveScores(scores);
+        List<Integer> readScores = Score.ajoutScores();
+        assertEquals(0, readScores.size());
     }
 }
