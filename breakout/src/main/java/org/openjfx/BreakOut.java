@@ -53,15 +53,23 @@ public class BreakOut extends Application {
     private Image unmuteIconImage;
     private ImageView volumeIcon;
     private int racketWidthInit = 50; // largeur raquette initale
-    private int racketWidth = racketWidthInit; // largeur raquette
+    private int racketWidth1 = racketWidthInit; // largeur raquette J1
+    private int racketWidth2 = racketWidthInit; // largeur raquette J2
     private int racketHeight = 10; // longueur de la raquette
-    private double racketXPos = width / 2;
-    private double racketYPos = height - 40;
-    private double ballXPos = width / 2;
-    private double ballYPos = height / 2;
-    private int score = 0;
-    private double ballYSpeed = 1;
-    private double ballXSpeed = 1;
+    private double racketXPos1 = width / 2;
+    private double racketXPos2 = width / 2;
+    private double racketYPos1 = height - 40;
+    private double racketYPos2 = height - 40;
+    private double ballXPos1 = width / 2;
+    private double ballXPos2 = width / 2;
+    private double ballYPos1 = height / 2;
+    private double ballYPos2 = height / 2;
+    private int score1 = 0;
+    private int score2 = 0;
+    private double ballYSpeed1 = 1;
+    private double ballXSpeed1 = 1;
+    private double ballYSpeed2 = 1;
+    private double ballXSpeed2 = 1;
     private int ballSize = 10;
     private boolean gameStarted = false;
     private final int brickRows = 8;// rangee de brique
@@ -75,20 +83,25 @@ public class BreakOut extends Application {
     // bruitage
     private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
     private int timeLeft = 300;// temps restant
-    private int vie = 2;// nombre de vie
-    private int ballStrength = 1;// la force de la balle pour savoir combien de point de vie elle retire a une
-    // brique
+    private int vie1 = 2;// nombre de vie J1
+    private int vie2 = 2;// nombre de vie J2
+    private int ballStrength1 = 1;// la force de la balle pour savoir combien de point de vie elle retire a une
+    // brique J1
+    private int ballStrength2 = 1;// la force de la balle pour savoir combien de point de vie elle retire a une
+    // brique J2
     private ListeNiveaux listeNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
     private boolean isMouseControl = false;
-    private boolean leftPressed = false;
-    private boolean rightPressed = false;
+    private boolean leftPressed;
+    private boolean rightPressed;
+    private boolean qPressed;
+    private boolean dPressed;
     private Etat etatJeu = new Etat(null);
     private Timeline tl;
     private Timeline movementTimeline;
     private List<Laser> lasers = new ArrayList<>();
     private boolean laserActive = false;
-    private Color couleur= Color.WHITE;
+    private Color couleur = Color.WHITE;
 
     public class Laser { // initalisation du laser
 
@@ -124,15 +137,15 @@ public class BreakOut extends Application {
                                 this.laserXPos <= brickX + brickWidth &&
                                 this.laserYPos <= brickY + brickHeight) {
                             if (bricks[i][j].getColor() != 5) { // vérifie si la brick est incassable
-                                if (bricks[i][j].getColor() - ballStrength < 0) { // vérifie si la brick doit se casser
+                                if (bricks[i][j].getColor() - ballStrength1 < 0) { // vérifie si la brick doit se casser
                                     bricks[i][j].setPresence(false); // fais disparaître la brick
                                     brickCassePlayer.seek(brickCassePlayer.getStartTime()); // revenir au début du son
                                     brickCassePlayer.play(); // jouer le son de la brique qui se casse
                                 } else {
-                                    bricks[i][j].setColor(bricks[i][j].getColor() - ballStrength); // diminue le niveau
+                                    bricks[i][j].setColor(bricks[i][j].getColor() - ballStrength1); // diminue le niveau
                                     // de la brick
                                 }
-                                score += 10;
+                                score1 += 10;
                             }
                         }
                     }
@@ -142,7 +155,9 @@ public class BreakOut extends Application {
         }
     }
 
-    public void activeLaser() { // fonction qui tire le laser
+    public void activeLaser(int joueur) { // fonction qui tire le laser
+        double racketXPos = (joueur == 1) ? racketXPos1 : racketXPos2;
+        double racketYPos = (joueur == 1) ? racketYPos1 : racketYPos2;
         if (!laserActive) { // si le laser n'a pas déjà été utilisé ou que le temps passé pour l'utiliser
                             // s'est écoulé alors
             laserActive = true;
@@ -162,40 +177,62 @@ public class BreakOut extends Application {
     }
 
     public void init() {
-        ballXSpeed = listeNiv.getNiveaux(niveau).getSpeed();
-        ballYSpeed = listeNiv.getNiveaux(niveau).getSpeed();
-        ballXPos = width / 2;
-        ballYPos = height / 2;
+        ballXSpeed1 = -(listeNiv.getNiveaux(niveau).getSpeed());
+        ballYSpeed1 = listeNiv.getNiveaux(niveau).getSpeed();
+        ballXSpeed2 = listeNiv.getNiveaux(niveau).getSpeed();
+        ballYSpeed2 = listeNiv.getNiveaux(niveau).getSpeed();
+        ballXPos1 = width / 2;
+        ballYPos1 = height / 2;
+        ballXPos2 = width / 2;
+        ballYPos2 = height / 2;
         timeLeft = 300;
-        racketWidth = racketWidthInit;
-        racketXPos = width / 2;
-        racketYPos = height - 40;
-        vie = 2;
-        ballStrength = 1;
-        score = 0;
+        racketWidth1 = racketWidthInit;
+        racketXPos1 = width / 2;
+        racketYPos1 = height - 40;
+        racketWidth2 = racketWidthInit;
+        racketXPos2 = width / 2;
+        racketYPos2 = height - 40;
+        vie1 = 2;
+        vie2 = 2;
+        ballStrength1 = 1;
+        ballStrength2 = 1;
+        score1 = 0;
+        score2 = 0;
         listeNiv.getNiveaux(niveau).genereBricks();
         lasers.clear();
         laserActive = false;
 
     }
 
-    public void bonus() {
+    public void bonus(int joueur) {
         int bonusrand = random.nextInt(5);
         switch (bonusrand) {
             case 0: // ajoute 1 min au timer
                 timeLeft += 60;
                 break;
             case 1:// ajoute une vie
-                vie++;
+                if (joueur == 1) {
+                    vie1++;
+                } else {
+                    vie2++;
+                }
                 break;
             case 2:// augmente la taille de la rackette
-                racketWidth += 50;
+                if (joueur == 1) {
+                    racketWidth1 += 50;
+                } else {
+                    racketWidth2 += 50;
+                }
                 break;
             case 3:// augmente la force de la balle
-                ballStrength++;
+                if (joueur == 1) {
+                    ballStrength1++;
+                } else {
+                    ballStrength2++;
+                }
                 break;
             case 4:
-                activeLaser();
+                activeLaser(joueur);
                 break;
         }
     }
@@ -227,14 +264,14 @@ public class BreakOut extends Application {
         gc.setFill(Color.WHITE);
 
         if (gameStarted) {
-            gc.fillText("Score: " + score, 100, height - 100);
-            gc.fillText("Vie restantes: " + (vie + 1), 100, height - 50);
+            gc.fillText("Score: " + score1, 100, height - 100);
+            gc.fillText("Vie restantes: " + (vie1 + 1), 100, height - 50);
             gc.fillText("Temps: " + timeLeft, 100, height - 150);
-            gc.fillText("Force: " + ballStrength, 100, height - 200);
-            ballXPos += ballXSpeed;
-            ballYPos += ballYSpeed;
+            gc.fillText("Force: " + ballStrength1, 100, height - 200);
+            ballXPos1 += ballXSpeed1;
+            ballYPos1 += ballYSpeed1;
             gc.setFill(couleur);
-            gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
+            gc.fillOval(ballXPos1, ballYPos1, ballSize, ballSize);
             // collision mur
             for (int i = 0; i < brickRows; i++) {
                 for (int j = 0; j < brickCols; j++) {
@@ -258,51 +295,51 @@ public class BreakOut extends Application {
                         double brickX = j * (brickWidth + 5);
                         double brickY = i * (brickHeight + 5);
 
-                        if (ballXPos + ballSize >= brickX &&
-                                ballXPos <= brickX + brickWidth &&
-                                ballYPos + ballSize >= brickY &&
-                                ballYPos <= brickY + brickHeight) {
-                            ballYSpeed *= -1;
+                        if (ballXPos1 + ballSize >= brickX &&
+                                ballXPos1 <= brickX + brickWidth &&
+                                ballYPos1 + ballSize >= brickY &&
+                                ballYPos1 <= brickY + brickHeight) {
+                            ballYSpeed1 *= -1;
                             if (bricks[i][j].getColor() != 5) { // vérifie si la brick est incassable
-                                if (bricks[i][j].getColor() - ballStrength < 0) { // vérifie si la brick doit se casser
+                                if (bricks[i][j].getColor() - ballStrength1 < 0) { // vérifie si la brick doit se casser
                                     bricks[i][j].setPresence(false); // fais disparaître la brick
                                     brickCassePlayer.seek(brickCassePlayer.getStartTime()); // revenir au début du son
                                     brickCassePlayer.play(); // jouer le son de la brique qui se casse
                                     if (bricks[i][j].getBonus()) {
-                                        bonus();
+                                        bonus(1);
                                     }
                                 } else {
-                                    bricks[i][j].setColor(bricks[i][j].getColor() - ballStrength); // diminue le niveau
+                                    bricks[i][j].setColor(bricks[i][j].getColor() - ballStrength1); // diminue le niveau
                                     // de la brick
                                 }
-                                score += 10;
+                                score1 += 10;
                             }
                         }
                     }
                 }
             }
 
-            if (ballXPos <= 0 || ballXPos >= width - ballSize) {
-                ballXSpeed = -ballXSpeed; // Rebond horizontal
+            if (ballXPos1 <= 0 || ballXPos1 >= width - ballSize) {
+                ballXSpeed1 = -ballXSpeed1; // Rebond horizontal
             }
 
-            if (ballYPos <= 0) {
-                ballYSpeed = -ballYSpeed; // Rebond vertical en haut de l'écran
+            if (ballYPos1 <= 0) {
+                ballYSpeed1 = -ballYSpeed1; // Rebond vertical en haut de l'écran
             }
 
             // collision raquette
-            if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
-                    ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
-                    ballXPos <= racketXPos + racketWidth / 2) {
+            if (ballYPos1 + ballSize >= racketYPos1 - racketHeight / 2 &&
+                    ballXPos1 + ballSize >= racketXPos1 - racketWidth1 / 2 &&
+                    ballXPos1 <= racketXPos1 + racketWidth1 / 2) {
 
-                ballYSpeed = -ballYSpeed; // Rebond de la balle
+                ballYSpeed1 = -ballYSpeed1; // Rebond de la balle
             }
-            if (ballYPos > height) { // si la balle sors de l'écran par le bas
-                if (vie > 0) { // remets une balle s'il reste des vies
-                    ballXPos = racketXPos;
-                    ballYPos = racketYPos - 20;
-                    ballYSpeed = -ballYSpeed; // faire redémarrer la balle sur la raquette
-                    vie--;
+            if (ballYPos1 > height) { // si la balle sors de l'écran par le bas
+                if (vie1 >= 0) { // remets une balle s'il reste des vies
+                    ballXPos1 = racketXPos1;
+                    ballYPos1 = racketYPos1 - 20;
+                    ballYSpeed1 = -ballYSpeed1; // faire redémarrer la balle sur la raquette
+                    vie1--;
                 } else {
                     verifPerdu(stage);
                 }
@@ -316,8 +353,169 @@ public class BreakOut extends Application {
             init();
         }
 
-        gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
+        gc.fillRect(racketXPos1 - racketWidth1 / 2, racketYPos1 - racketHeight / 2, racketWidth1, racketHeight);
 
+    }
+
+    private void runMulti(GraphicsContext gc, Stage stage) {
+        gc.drawImage(backgroundImage, 0, 0, width, height);
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font(25));
+
+        if (gameStarted) {
+            // Affichage des scores
+            gc.fillText("J1: " + score1, 50, height - 50);
+            gc.fillText("Vie: " + (vie1 + 1), 50, height - 100);
+            gc.fillText("J2: " + score2, width - 150, height - 50);
+            gc.fillText("Vie: " + (vie2 + 1), width - 150, height - 100);
+
+            // Mise à jour et affichage des balles
+            updateBall(gc, 1);
+            updateBall(gc, 2);
+
+            // Affichage et gestion des briques
+            updateBricks(gc);
+
+            // Affichage des raquettes
+            gc.setFill(Color.RED);
+            gc.fillRect(racketXPos1 - racketWidth1 / 2, racketYPos1 - racketHeight / 2, racketWidth1, racketHeight);
+            gc.setFill(Color.BLUE);
+            gc.fillRect(racketXPos2 - racketWidth2 / 2, racketYPos2 - racketHeight / 2, racketWidth2, racketHeight);
+
+            // Vérification de la condition de victoire
+            checkWinCondition(stage);
+        } else {
+            // Écran de démarrage
+            gc.setTextAlign(TextAlignment.CENTER);
+            gc.strokeText("Cliquez pour démarrer", width / 2, height / 2);
+            init();
+            racketXPos2 = width - 160;
+            racketXPos1 = 160;
+        }
+    }
+
+    private void updateBall(GraphicsContext gc, int playerNum) {
+        double ballXPos = (playerNum == 1) ? ballXPos1 : ballXPos2;
+        double ballYPos = (playerNum == 1) ? ballYPos1 : ballYPos2;
+        double ballXSpeed = (playerNum == 1) ? ballXSpeed1 : ballXSpeed2;
+        double ballYSpeed = (playerNum == 1) ? ballYSpeed1 : ballYSpeed2;
+        int vie = (playerNum == 1) ? vie1 : vie2;
+
+        ballXPos += ballXSpeed;
+        ballYPos += ballYSpeed;
+
+        // Gestion des collisions avec les murs
+        if (ballXPos <= 0 || ballXPos >= width - ballSize) {
+            ballXSpeed = -ballXSpeed;
+        }
+        if (ballYPos <= 0) {
+            ballYSpeed = -ballYSpeed;
+        }
+
+        // Gestion des collisions avec les raquettes
+        double racketXPos = (playerNum == 1) ? racketXPos1 : racketXPos2;
+        double racketYPos = (playerNum == 1) ? racketYPos1 : racketYPos2;
+        double racketWidth = (playerNum == 1) ? racketWidth1 : racketWidth2;
+        if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
+                ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
+                ballXPos <= racketXPos + racketWidth / 2) {
+
+            ballYSpeed = -ballYSpeed; // Rebond de la balle
+        }
+
+        if (ballYPos > height) {
+            if (vie >= 0) { // remets une balle s'il reste des vies
+                ballXPos = racketXPos;
+                ballYPos = racketYPos - 20;
+                ballYSpeed = -ballYSpeed; // faire redémarrer la balle sur la raquette
+                vie--;
+            }
+        }
+
+        // Mise à jour des positions
+        if (playerNum == 1) {
+            ballXPos1 = ballXPos;
+            ballYPos1 = ballYPos;
+            ballXSpeed1 = ballXSpeed;
+            ballYSpeed1 = ballYSpeed;
+            vie1 = vie;
+        } else {
+            ballXPos2 = ballXPos;
+            ballYPos2 = ballYPos;
+            ballXSpeed2 = ballXSpeed;
+            ballYSpeed2 = ballYSpeed;
+            vie2 = vie;
+        }
+
+        // Affichage de la balle
+        gc.setFill(playerNum == 1 ? Color.RED : Color.BLUE);
+        gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
+    }
+
+    private void updateBricks(GraphicsContext gc) {
+        for (int i = 0; i < brickRows; i++) {
+            for (int j = 0; j < brickCols; j++) {
+                if (bricks[i][j].getPresence()) {
+                    double brickX = j * (brickWidth + 5);
+                    double brickY = i * (brickHeight + 5);
+                    gc.drawImage(bricks[i][j].bricksImage(), brickX, brickY, brickWidth, brickHeight);
+
+                    // Vérification des collisions pour les deux balles
+                    checkBallBrickCollision(1, brickX, brickY, i, j);
+                    checkBallBrickCollision(2, brickX, brickY, i, j);
+                }
+            }
+        }
+    }
+
+    private void checkBallBrickCollision(int playerNum, double brickX, double brickY, int i, int j) {
+        double ballXPos = (playerNum == 1) ? ballXPos1 : ballXPos2;
+        double ballYPos = (playerNum == 1) ? ballYPos1 : ballYPos2;
+        int ballStrength = (playerNum == 1) ? ballStrength1 : ballStrength2;
+
+        if (ballXPos + ballSize >= brickX &&
+                ballXPos <= brickX + brickWidth &&
+                ballYPos + ballSize >= brickY &&
+                ballYPos <= brickY + brickHeight) {
+
+            if (playerNum == 1) {
+                ballYSpeed1 *= -1;
+            } else {
+                ballYSpeed2 *= -1;
+            }
+
+            if (bricks[i][j].getColor() != 5) { // vérifie si la brick est cassable
+                if (bricks[i][j].getColor() - ballStrength < 0) {
+                    bricks[i][j].setPresence(false);
+                    brickCassePlayer.seek(brickCassePlayer.getStartTime());
+                    brickCassePlayer.play();
+                    if (bricks[i][j].getBonus()) {
+                        bonus(playerNum);
+                    }
+                } else {
+                    bricks[i][j].setColor(bricks[i][j].getColor() - ballStrength);
+                }
+                if (playerNum == 1) {
+                    score1 += 10;
+                } else {
+                    score2 += 10;
+                }
+            }
+        }
+    }
+
+    public void checkWinCondition(Stage stage) {
+        if (timeLeft < 0 || vie1 <= 0 || vie2 <= 0) {
+            gameStarted = false;// arreter le jeu
+            tl.stop();// arreter les timelines tl et movementTimeline pour qu'elles n'accelerent pas
+            movementTimeline.stop();
+            stage.setScene(menuScene);// revenir au menu principal
+            if (vie2 <= 0 || (timeLeft < 0 && score1 > score2)) {
+                System.out.println("Victoire du J1");
+            } else {
+                System.out.println("Victoire du J2");
+            }
+        }
     }
 
     @Override
@@ -432,7 +630,7 @@ public class BreakOut extends Application {
 
         // action du bouton "Multijoueur"
         multijoueurButton.setOnAction(e -> {
-            System.out.println("Mode Multijoueur - En développement");
+            startLevelMulti(0, stage);
         });
 
         Image settingsIconImage = new Image(getClass().getResource("/new settings.png").toExternalForm());
@@ -627,41 +825,41 @@ public class BreakOut extends Application {
         });
 
         // menu déroulant pour choisir la couleur
-    Text colorLabel = new Text("Choose Color:");
-    colorLabel.setFill(Color.WHITE);
-    colorLabel.setFont(Font.font(20));
+        Text colorLabel = new Text("Choose Color:");
+        colorLabel.setFill(Color.WHITE);
+        colorLabel.setFont(Font.font(20));
 
-    // creer une liste de couleurs prédéfinies
-    ObservableList<String> colorNames = FXCollections.observableArrayList(
-            "Blanc","Vert","Bleu","Jaune","Violet","Orange","Noir","Rouge");
+        // creer une liste de couleurs prédéfinies
+        ObservableList<String> colorNames = FXCollections.observableArrayList(
+                "Blanc", "Vert", "Bleu", "Jaune", "Violet", "Orange", "Noir", "Rouge");
 
-    Map<String, Color> colorMap = new HashMap<>();
-    colorMap.put("Blanc", Color.WHITE);
-    colorMap.put("Vert", Color.GREEN);
-    colorMap.put("Bleu", Color.BLUE);
-    colorMap.put("Jaune", Color.YELLOW);
-    colorMap.put("Violet", Color.PURPLE);
-    colorMap.put("Orange", Color.ORANGE);
-    colorMap.put("Noir",Color.BLACK);
-    colorMap.put("Rouge",Color.RED);
+        Map<String, Color> colorMap = new HashMap<>();
+        colorMap.put("Blanc", Color.WHITE);
+        colorMap.put("Vert", Color.GREEN);
+        colorMap.put("Bleu", Color.BLUE);
+        colorMap.put("Jaune", Color.YELLOW);
+        colorMap.put("Violet", Color.PURPLE);
+        colorMap.put("Orange", Color.ORANGE);
+        colorMap.put("Noir", Color.BLACK);
+        colorMap.put("Rouge", Color.RED);
 
-    // creer un ComboBox pour afficher la liste des couleurs
-    ComboBox<String> colorComboBox = new ComboBox<>(colorNames);
-    colorComboBox.setValue(colorNames.get(0)); // valeur par défaut
-    colorComboBox.setMaxWidth(150);
+        // creer un ComboBox pour afficher la liste des couleurs
+        ComboBox<String> colorComboBox = new ComboBox<>(colorNames);
+        colorComboBox.setValue(colorNames.get(0)); // valeur par défaut
+        colorComboBox.setMaxWidth(150);
 
-    // recuperer la couleur
-    colorComboBox.setOnAction(e -> {
-        String selectedColorName = colorComboBox.getValue();
-        Color selectedColor = colorMap.get(selectedColorName);
-        couleur=selectedColor;
-        colorLabel.setFill(selectedColor);
-    });
+        // recuperer la couleur
+        colorComboBox.setOnAction(e -> {
+            String selectedColorName = colorComboBox.getValue();
+            Color selectedColor = colorMap.get(selectedColorName);
+            couleur = selectedColor;
+            colorLabel.setFill(selectedColor);
+        });
 
-    // layout pour la couleur
-    VBox colorLayout = new VBox(10);
-    colorLayout.setAlignment(Pos.CENTER);
-    colorLayout.getChildren().addAll(colorLabel, colorComboBox);
+        // layout pour la couleur
+        VBox colorLayout = new VBox(10);
+        colorLayout.setAlignment(Pos.CENTER);
+        colorLayout.getChildren().addAll(colorLabel, colorComboBox);
 
         Text controlModeLabel = new Text("Control Mode:");
         controlModeLabel.setFill(Color.WHITE);
@@ -699,7 +897,8 @@ public class BreakOut extends Application {
         // Mise en page de la scène de paramètres
         VBox settingsLayout = new VBox(20);
         settingsLayout.setAlignment(Pos.CENTER);
-        settingsLayout.getChildren().addAll(settingsText, volumeSlider, volumeLabel, muteButton, controlModeLayout,colorLayout,
+        settingsLayout.getChildren().addAll(settingsText, volumeSlider, volumeLabel, muteButton, controlModeLayout,
+                colorLayout,
                 backButton);
 
         StackPane settingsRoot = new StackPane();
@@ -735,7 +934,7 @@ public class BreakOut extends Application {
         startChronometer(chronoLabel);
 
         if (isMouseControl) {
-            canvas.setOnMouseMoved(e -> racketXPos = e.getX());
+            canvas.setOnMouseMoved(e -> racketXPos1 = e.getX());
         } else {
             // Ajout d'un gestionnaire pour les contrôles clavier
 
@@ -757,10 +956,78 @@ public class BreakOut extends Application {
         // Déplacement fluide basé sur l'état des touches
         movementTimeline = new Timeline(new KeyFrame(Duration.millis(10), e -> {
             if (leftPressed) {
-                racketXPos = Math.max(0, racketXPos - 5); // Ajustez la vitesse ici
+                racketXPos1 = Math.max(0, racketXPos1 - 5); // Ajustez la vitesse ici
             }
             if (rightPressed) {
-                racketXPos = Math.min(width - racketWidth, racketXPos + 5); // Ajustez la vitesse ici
+                racketXPos1 = Math.min(width - racketWidth1, racketXPos1 + 5); // Ajustez la vitesse ici
+            }
+        }));
+        movementTimeline.setCycleCount(Timeline.INDEFINITE);
+
+        canvas.setOnMouseClicked(e -> gameStarted = true);
+        stage.setWidth(width);
+        stage.setHeight(height);
+        stage.setTitle("Breakout");
+        stage.setScene(gameScene);
+        bricks = listeNiv.getNiveaux(niveau).getBricks();
+        stage.show();
+
+        movementTimeline.play();
+        tl.play();
+    }
+
+    private void startLevelMulti(int levelNumber, Stage stage) {
+        niveau = levelNumber;
+        leftPressed = false;
+        rightPressed = false;
+        qPressed = false;
+        dPressed = false;
+
+        Canvas canvas = new Canvas(width, height);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        tl = new Timeline(new KeyFrame(Duration.millis(10), e -> runMulti(gc, stage)));
+        tl.setCycleCount(Timeline.INDEFINITE);
+        Scene gameScene = new Scene(new StackPane(canvas));
+
+        // cree le chrono label
+        Label chronoLabel = new Label();
+        chronoLabel.setFont(Font.font(25));
+        chronoLabel.setTextFill(Color.WHITE);
+        chronoLabel.setLayoutX(width - 100);
+        chronoLabel.setLayoutY(height - 50);
+        // dmr le chrono
+        startChronometer(chronoLabel);
+
+        gameScene.setOnKeyPressed(e -> {
+            switch (e.getCode()) {
+                case LEFT -> leftPressed = true;
+                case RIGHT -> rightPressed = true;
+                case D -> dPressed = true;
+                case Q -> qPressed = true;
+            }
+        });
+        gameScene.setOnKeyReleased(e -> {
+            switch (e.getCode()) {
+                case LEFT -> leftPressed = false;
+                case RIGHT -> rightPressed = false;
+                case D -> dPressed = false;
+                case Q -> qPressed = false;
+            }
+        });
+
+        // Déplacement fluide basé sur l'état des touches
+        movementTimeline = new Timeline(new KeyFrame(Duration.millis(10), e -> {
+            if (leftPressed) {
+                racketXPos1 = Math.max(0, racketXPos1 - 5); // Ajustez la vitesse ici
+            }
+            if (rightPressed) {
+                racketXPos1 = Math.min(width - racketWidth1, racketXPos1 + 5); // Ajustez la vitesse ici
+            }
+            if (qPressed) {
+                racketXPos2 = Math.max(0, racketXPos2 - 5);
+            }
+            if (dPressed) {
+                racketXPos2 = Math.min(width - racketWidth2, racketXPos2 + 5);
             }
         }));
         movementTimeline.setCycleCount(Timeline.INDEFINITE);
@@ -792,7 +1059,7 @@ public class BreakOut extends Application {
     }
 
     void verifPerdu(Stage stage) {
-        if (vie <= 0 || timeLeft <= 0) {
+        if (vie1 < 0 || timeLeft <= 0) {
             sauveScoreJeu();
             gameStarted = false;// arreter le jeu
             tl.stop();// arreter les timelines tl et movementTimeline pour qu'elles n'accelerent pas
@@ -803,9 +1070,9 @@ public class BreakOut extends Application {
 
     private void sauveScoreJeu() {
         List<Integer> listeScores = Score.ajoutScores();
-        listeScores.add(score);
+        listeScores.add(score1);
         Score.sauveScores(listeScores);
-        System.out.println("Score obtenu : " + score);
+        System.out.println("Score obtenu : " + score1);
     }
 
     public static void main(String[] args) {
