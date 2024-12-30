@@ -53,7 +53,7 @@ public class BreakOut extends Application {
     private Image unmuteIconImage;
     private ImageView volumeIcon;
     private int racketWidthInit = 50; // largeur raquette initale
-    private int racketWidth1 = racketWidthInit; // largeur raquette J1
+    int racketWidth1 = racketWidthInit; // largeur raquette J1
     private int racketWidth2 = racketWidthInit; // largeur raquette J2
     private int racketHeight = 10; // longueur de la raquette
     private double racketXPos1 = width / 2;
@@ -64,8 +64,8 @@ public class BreakOut extends Application {
     private double ballXPos2 = width / 2;
     private double ballYPos1 = height / 2;
     private double ballYPos2 = height / 2;
-    private int score1 = 0;
-    private int score2 = 0;
+    int score1 = 0;
+    int score2 = 0;
     private double ballYSpeed1 = 1;
     private double ballXSpeed1 = 1;
     private double ballYSpeed2 = 1;
@@ -82,12 +82,12 @@ public class BreakOut extends Application {
     // jouer un
     // bruitage
     private MediaPlayer brickCassePlayer = new MediaPlayer(brickCasse);
-    private int timeLeft = 300;// temps restant
-    private int vie1 = 2;// nombre de vie J1
-    private int vie2 = 2;// nombre de vie J2
-    private int ballStrength1 = 1;// la force de la balle pour savoir combien de point de vie elle retire a une
+    int timeLeft = 300;// temps restant
+    int vie1 = 2;// nombre de vie J1
+    int vie2 = 2;// nombre de vie J2
+    int ballStrength1 = 1;// la force de la balle pour savoir combien de point de vie elle retire a une
     // brique J1
-    private int ballStrength2 = 1;// la force de la balle pour savoir combien de point de vie elle retire a une
+    int ballStrength2 = 1;// la force de la balle pour savoir combien de point de vie elle retire a une
     // brique J2
     private ListeNiveaux listeNiv = new ListeNiveaux();
     private int niveau = random.nextInt(10);
@@ -99,8 +99,8 @@ public class BreakOut extends Application {
     private Etat etatJeu = new Etat(null);
     private Timeline tl;
     private Timeline movementTimeline;
-    private List<Laser> lasers = new ArrayList<>();
-    private boolean laserActive = false;
+    List<Laser> lasers = new ArrayList<>();
+    boolean laserActive = false;
     private Color couleur = Color.WHITE;
 
     public class Laser { // initalisation du laser
