@@ -10,7 +10,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -22,17 +21,26 @@ import javafx.stage.Stage;
 public class TableauHighscores {
 
     public static void afficheHighscores() { // affiche le tableau
-        Font policeCustom = Font.loadFont(TableauHighscores.class.getResource("/Bangers-Regular.ttf").toExternalForm(),
-                30);
+
+        Image fondImg= new Image(TableauHighscores.class.getResource("/background.jpeg").toExternalForm());
+        Font policeCustom = Font.loadFont(TableauHighscores.class.getResource("/Bangers-Regular.ttf").toExternalForm(),30);
         List<Integer> scores = Score.ajoutScores();
 
         Collections.sort(scores, Collections.reverseOrder()); // tri décroissant
         Stage highscoreStage = new Stage();
         highscoreStage.setTitle("HIGHSCORES");
 
+
+        StackPane rootPane = new StackPane();
+
+        // Créer un ImageView pour afficher l'image de fond
+        ImageView backgroundView = new ImageView(fondImg);
+        backgroundView.setFitWidth(300); // Largeur de la scène
+        backgroundView.setFitHeight(400); // Hauteur de la scène 
+
         Text titre = new Text("HIGHSCORES");
         titre.setFont(policeCustom);
-        titre.setFill(Color.PURPLE);
+        titre.setFill(Color.BLACK);
 
         VBox podiumBox = new VBox(10);
         podiumBox.setAlignment(Pos.BOTTOM_CENTER);
@@ -63,6 +71,7 @@ public class TableauHighscores {
         }
 
         StackPane.setAlignment(suppScores, Pos.BOTTOM_RIGHT); // croix en bas à droite
+
         StackPane suppScoresBouton = new StackPane();
         suppScoresBouton.getChildren().add(suppScores);
         suppScoresBouton.setAlignment(Pos.BOTTOM_RIGHT); // bouton en bas droite du SP
@@ -71,10 +80,10 @@ public class TableauHighscores {
         contBox.setAlignment(Pos.CENTER);
         contBox.getChildren().addAll(titre, podiumBox);
 
-        StackPane box = new StackPane();
-        box.getChildren().addAll(contBox, suppScoresBouton);
 
-        Scene highscoreScene = new Scene(box, 300, 400);
+        rootPane.getChildren().addAll(backgroundView,contBox, suppScoresBouton);
+
+        Scene highscoreScene = new Scene(rootPane, 300, 400);
         highscoreStage.setScene(highscoreScene);
         highscoreStage.show();
     }

@@ -31,3 +31,18 @@ On Windows run:
 
     cd IDE\VSCode\Non-Modular\Gradle\hellofx
     .\gradlew.bat run
+
+### Gson
+
+Gson est une bibliothèque Java développée par Google qui permet de convertir des objets Java en leur représentation JSON et vice versa. Elle est utilisée pour travailler avec des données JSON dans les applications Java.
+
+En utilisant Gradle, voici comment installer Gson : 
+
+    dependencies {
+      implementation 'com.google.code.gson:gson:2.11.0' //Vérifiez toujours d'avoir la version la plus récente
+    }
+
+Assurez d'avoir cette ligne de code dans votre build.gradle.
+
+Pour plus d'informations, voici la [documentation officielle de Gson](https://github.com/google/gson).
+
