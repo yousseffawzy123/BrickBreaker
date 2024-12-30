@@ -6,9 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
-import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.collections.FXCollections;
@@ -29,16 +27,12 @@ import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.geometry.Pos;
 import javafx.scene.layout.VBox;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.image.ImageView;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
-import java.io.File;
-import javafx.scene.text.Text;
 import javafx.scene.layout.HBox;
 import javafx.util.Duration;
 import javafx.scene.text.TextAlignment;
-import org.openjfx.ListeNiveaux;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
 
@@ -456,6 +450,7 @@ public class BreakOut extends Application {
         buttonBox.getChildren().addAll(individuelButton, multijoueurButton, settingsButton);
 
         // StackPane pour gérer l'alignement global
+        
         StackPane modeSelectionRoot = new StackPane();
         modeSelectionRoot.getChildren().addAll(canvas, titleText, buttonBox, backButton, settingsButton);
         modeSelectionRoot.setStyle("-fx-background-color: black;");

@@ -14,16 +14,9 @@ public class BreakOutTest {
 		assertEquals(2, 1+1, "1 + 1 should equal 2");
 	}
 
-    @Test
-    void failingTest() {
-        fail("a failing test");
-    }
+    
 
-    @Test
-    @Disabled("for demonstration purposes")
-    void skippedTest() {
-        // not executed
-    }
+
 
     
 }
