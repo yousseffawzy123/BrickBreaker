@@ -3,7 +3,7 @@ package org.openjfx;
 public class Etat {
     private boolean gagne;
     private boolean perdu;
-    private GameStage gameStage;
+    GameStage gameStage;
     private int score;
 
     public Etat(GameStage gameStage) {

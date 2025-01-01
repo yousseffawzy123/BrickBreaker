@@ -95,13 +95,9 @@ public class BreakOut extends Application {
     private Etat etatJeu = new Etat(null);
     private Timeline tl;
     private Timeline movementTimeline;
-    List<Laser> lasers = new ArrayList<>();
-    boolean laserActive = false;
-    private Color couleur = Color.WHITE;
-    private Client client;
-    private boolean estMultijoueur=false;
-    private int numJoueur;
-    private EtatMulti etatMulti;
+    private List<Laser> lasers = new ArrayList<>();
+    private boolean laserActive = false;
+    private Color couleur= Color.WHITE;
 
     public class Laser { // initalisation du laser
 
@@ -294,13 +290,13 @@ public class BreakOut extends Application {
                         double brickX = j * (brickWidth + 5);
                         double brickY = i * (brickHeight + 5);
 
-                        if (ballXPos1 + ballSize >= brickX &&
-                                ballXPos1 <= brickX + brickWidth &&
-                                ballYPos1 + ballSize >= brickY &&
-                                ballYPos1 <= brickY + brickHeight) {
-                            ballYSpeed1 *= -1;
-                            if (bricks[i][j].getColor() != 5) { // verif si la brick est incassable
-                                if (bricks[i][j].getColor() - ballStrength1 < 0) { // verif si la brick doit se casser
+                        if (ballXPos + ballSize >= brickX &&
+                                ballXPos <= brickX + brickWidth &&
+                                ballYPos + ballSize >= brickY &&
+                                ballYPos <= brickY + brickHeight) {
+                            ballYSpeed *= -1;
+                            if (bricks[i][j].getColor() != 5) { // vérifie si la brick est incassable
+                                if (bricks[i][j].getColor() - ballStrength < 0) { // vérifie si la brick doit se casser
                                     bricks[i][j].setPresence(false); // fais disparaître la brick
                                     brickCassePlayer.seek(brickCassePlayer.getStartTime()); // revenir au début du son
                                     brickCassePlayer.play(); // jouer le son de la brique qui se casse
@@ -318,31 +314,32 @@ public class BreakOut extends Application {
                 }
             }
 
-            if (ballXPos1 <= 0 || ballXPos1 >= width - ballSize) {
-                ballXSpeed1 = -ballXSpeed1; // rebond horizontal
+            if (ballXPos <= 0 || ballXPos >= width - ballSize) {
+                ballXSpeed = -ballXSpeed; // Rebond horizontal
             }
 
-            if (ballYPos1 <= 0) {
-                ballYSpeed1 = -ballYSpeed1; // rebond vertical en haut de l'écran
+            if (ballYPos <= 0) {
+                ballYSpeed = -ballYSpeed; // Rebond vertical en haut de l'écran
             }
 
             // collision raquette
-            if (ballYPos1 + ballSize >= racketYPos1 - racketHeight / 2 &&
-                    ballXPos1 + ballSize >= racketXPos1 - racketWidth1 / 2 &&
-                    ballXPos1 <= racketXPos1 + racketWidth1 / 2) {
+            if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
+                    ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
+                    ballXPos <= racketXPos + racketWidth / 2) {
 
-                ballYSpeed1 = -ballYSpeed1; // rebond de la balle
+                ballYSpeed = -ballYSpeed; // Rebond de la balle
             }
-            if (ballYPos1 > height) { // si la balle sors de l'écran par le bas
-                if (vie1 >= 0) { // remets une balle s'il reste des vies
-                    ballXPos1 = racketXPos1;
-                    ballYPos1 = racketYPos1 - 20;
-                    ballYSpeed1 = -ballYSpeed1; // faire redémarrer la balle sur la raquette
-                    vie1--;
+            if (ballYPos > height) { // si la balle sors de l'écran par le bas
+                if (vie > 0) { // remets une balle s'il reste des vies
+                    ballXPos = racketXPos;
+                    ballYPos = racketYPos - 20;
+                    ballYSpeed = -ballYSpeed; // faire redémarrer la balle sur la raquette
+                    vie--;
                 } else {
                     verifPerdu(stage);
                 }
             }
+            verifPerdu(stage);
 
         } else {
             gc.setStroke(Color.WHITE);
@@ -351,179 +348,8 @@ public class BreakOut extends Application {
             init();
         }
 
-        gc.fillRect(racketXPos1 - racketWidth1 / 2, racketYPos1 - racketHeight / 2, racketWidth1, racketHeight);
+        gc.fillRect(racketXPos - racketWidth / 2, racketYPos - racketHeight / 2, racketWidth, racketHeight);
 
-    }
-
-    private void runMulti(GraphicsContext gc, Stage stage) {
-        gc.drawImage(backgroundImage, 0, 0, width, height);
-        gc.setFill(Color.WHITE);
-        gc.setFont(Font.font(25));
-
-        if (gameStarted) {
-            // pr afficher les scores 
-            gc.fillText("J1: " + score1, 50, height - 50);
-            gc.fillText("Vie: " + (vie1 + 1), 50, height - 100);
-            gc.fillText("J2: " + score2, width - 150, height - 50);
-            gc.fillText("Vie: " + (vie2 + 1), width - 150, height - 100);
-
-        //maj des balles 
-            updateBall(gc, 1);
-            updateBall(gc, 2);
-
-            // affiche/gestion brique
-            updateBricks(gc);
-
-//affichage rquettes
-            gc.setFill(Color.RED);
-            gc.fillRect(racketXPos1 - racketWidth1 / 2, racketYPos1 - racketHeight / 2, racketWidth1, racketHeight);
-            gc.setFill(Color.BLUE);
-            gc.fillRect(racketXPos2 - racketWidth2 / 2, racketYPos2 - racketHeight / 2, racketWidth2, racketHeight);
-
-//verifie condiiton pour gagne
-            checkWinCondition(stage,etatMulti);
-        } else {
-            // Écran de démarrage
-            gc.setTextAlign(TextAlignment.CENTER);
-            gc.strokeText("Cliquez pour démarrer", width / 2, height / 2);
-            init();
-            racketXPos2 = width - 160;
-            racketXPos1 = 160;
-        }
-    }
-
-   
-
-    private void updateBall(GraphicsContext gc, int playerNum) {
-        double ballXPos = (playerNum == 1) ? ballXPos1 : ballXPos2;
-        double ballYPos = (playerNum == 1) ? ballYPos1 : ballYPos2;
-        double ballXSpeed = (playerNum == 1) ? ballXSpeed1 : ballXSpeed2;
-        double ballYSpeed = (playerNum == 1) ? ballYSpeed1 : ballYSpeed2;
-        int vie = (playerNum == 1) ? vie1 : vie2;
-
-        ballXPos += ballXSpeed;
-        ballYPos += ballYSpeed;
-
-        // gestion des collisions avec les murs
-        if (ballXPos <= 0 || ballXPos >= width - ballSize) {
-            ballXSpeed = -ballXSpeed;
-        }
-        if (ballYPos <= 0) {
-            ballYSpeed = -ballYSpeed;
-        }
-
-        // gestion des collisions avec les raquettes
-        double racketXPos = (playerNum == 1) ? racketXPos1 : racketXPos2;
-        double racketYPos = (playerNum == 1) ? racketYPos1 : racketYPos2;
-        double racketWidth = (playerNum == 1) ? racketWidth1 : racketWidth2;
-        if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
-                ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
-                ballXPos <= racketXPos + racketWidth / 2) {
-
-            ballYSpeed = -ballYSpeed; // Rebond de la balle
-        }
-
-        if (ballYPos > height) {
-            if (vie >= 0) { // remets une balle s'il reste des vies
-                ballXPos = racketXPos;
-                ballYPos = racketYPos - 20;
-                ballYSpeed = -ballYSpeed; // faire redémarrer la balle sur la raquette
-                vie--;
-            }
-        }
-
-        // maj des positions
-        if (playerNum == 1) {
-            ballXPos1 = ballXPos;
-            ballYPos1 = ballYPos;
-            ballXSpeed1 = ballXSpeed;
-            ballYSpeed1 = ballYSpeed;
-            vie1 = vie;
-        } else {
-            ballXPos2 = ballXPos;
-            ballYPos2 = ballYPos;
-            ballXSpeed2 = ballXSpeed;
-            ballYSpeed2 = ballYSpeed;
-            vie2 = vie;
-        }
-
-        // affichage de la balle
-        gc.setFill(playerNum == 1 ? Color.RED : Color.BLUE);
-        gc.fillOval(ballXPos, ballYPos, ballSize, ballSize);
-    }
-
-    private void updateBricks(GraphicsContext gc) {
-        for (int i = 0; i < brickRows; i++) {
-            for (int j = 0; j < brickCols; j++) {
-                if (bricks[i][j].getPresence()) {
-                    double brickX = j * (brickWidth + 5);
-                    double brickY = i * (brickHeight + 5);
-                    gc.drawImage(bricks[i][j].bricksImage(), brickX, brickY, brickWidth, brickHeight);
-
-                    // verif des collisions pour les deux balles
-                    checkBallBrickCollision(1, brickX, brickY, i, j);
-                    checkBallBrickCollision(2, brickX, brickY, i, j);
-                }
-            }
-        }
-    }
-
-    private void checkBallBrickCollision(int playerNum, double brickX, double brickY, int i, int j) {
-        double ballXPos = (playerNum == 1) ? ballXPos1 : ballXPos2;
-        double ballYPos = (playerNum == 1) ? ballYPos1 : ballYPos2;
-        int ballStrength = (playerNum == 1) ? ballStrength1 : ballStrength2;
-
-        if (ballXPos + ballSize >= brickX &&
-                ballXPos <= brickX + brickWidth &&
-                ballYPos + ballSize >= brickY &&
-                ballYPos <= brickY + brickHeight) {
-
-            if (playerNum == 1) {
-                ballYSpeed1 *= -1;
-            } else {
-                ballYSpeed2 *= -1;
-            }
-
-            if (bricks[i][j].getColor() != 5) { // vérifie si la brick est cassable
-                if (bricks[i][j].getColor() - ballStrength < 0) {
-                    bricks[i][j].setPresence(false);
-                    brickCassePlayer.seek(brickCassePlayer.getStartTime());
-                    brickCassePlayer.play();
-                    if (bricks[i][j].getBonus()) {
-                        bonus(playerNum);
-                    }
-                } else {
-                    bricks[i][j].setColor(bricks[i][j].getColor() - ballStrength);
-                }
-                if (playerNum == 1) {
-                    score1 += 10;
-                } else {
-                    score2 += 10;
-                }
-            }
-        }
-    }
-
-    public void checkWinCondition(Stage stage, EtatMulti etatMulti) {
-        if (timeLeft < 0 || vie1 <= 0 || vie2 <= 0) {
-            gameStarted = false; // arreter le jeu
-            tl.stop(); // arret des timelines
-            movementTimeline.stop();
-            stage.setScene(menuScene); // revenir au menu principal
-            
-            // besoin de mettre a jouer les score pour etatmulti
-            etatMulti.setScore("Joueur 1", score1);
-            etatMulti.setScore("Joueur 2", score2);
-            
-            // appel a la methode qui nos donnera le gagnant 
-            etatMulti.verifierGagnant();
-            
-            if (etatMulti.getGagnant() != null) {
-                System.out.println("Victoire de " + etatMulti.getGagnant());
-            } else {
-                System.out.println("Match nul !");
-            }
-        }
     }
     
     @Override
@@ -683,8 +509,7 @@ public class BreakOut extends Application {
         buttonBox.setAlignment(Pos.CENTER);
         buttonBox.getChildren().addAll(individuelButton, multijoueurButton, settingsButton,multiReseauButton);
 
-        // StackPane pour gerer l'alignement global
-        
+        // StackPane pour gérer l'alignement global
         StackPane modeSelectionRoot = new StackPane();
         modeSelectionRoot.getChildren().addAll(canvas, titleText, buttonBox, backButton, settingsButton);
         modeSelectionRoot.setStyle("-fx-background-color: black;");
@@ -986,78 +811,10 @@ public class BreakOut extends Application {
         // deplacement fluide bases sur etat des touches 
         movementTimeline = new Timeline(new KeyFrame(Duration.millis(10), e -> {
             if (leftPressed) {
-                racketXPos1 = Math.max(0, racketXPos1 - 5); // ajuste la vitesse
+                racketXPos = Math.max(0, racketXPos - 5); // Ajustez la vitesse ici
             }
             if (rightPressed) {
-                racketXPos1 = Math.min(width - racketWidth1, racketXPos1 + 5); // ajuste la vitesse 
-            }
-        }));
-        movementTimeline.setCycleCount(Timeline.INDEFINITE);
-
-        canvas.setOnMouseClicked(e -> gameStarted = true);
-        stage.setWidth(width);
-        stage.setHeight(height);
-        stage.setTitle("Breakout");
-        stage.setScene(gameScene);
-        bricks = listeNiv.getNiveaux(niveau).getBricks();
-        stage.show();
-
-        movementTimeline.play();
-        tl.play();
-    }
-
-    private void startLevelMulti(int levelNumber, Stage stage) {
-        niveau = levelNumber;
-        leftPressed = false;
-        rightPressed = false;
-        qPressed = false;
-        dPressed = false;
-
-        Canvas canvas = new Canvas(width, height);
-        GraphicsContext gc = canvas.getGraphicsContext2D();
-        tl = new Timeline(new KeyFrame(Duration.millis(10), e -> runMulti(gc, stage)));
-        tl.setCycleCount(Timeline.INDEFINITE);
-        Scene gameScene = new Scene(new StackPane(canvas));
-
-        // cree le chrono label
-        Label chronoLabel = new Label();
-        chronoLabel.setFont(Font.font(25));
-        chronoLabel.setTextFill(Color.WHITE);
-        chronoLabel.setLayoutX(width - 100);
-        chronoLabel.setLayoutY(height - 50);
-        // dmr le chrono
-        startChronometer(chronoLabel);
-
-        gameScene.setOnKeyPressed(e -> {
-            switch (e.getCode()) {
-                case LEFT -> leftPressed = true;
-                case RIGHT -> rightPressed = true;
-                case D -> dPressed = true;
-                case Q -> qPressed = true;
-            }
-        });
-        gameScene.setOnKeyReleased(e -> {
-            switch (e.getCode()) {
-                case LEFT -> leftPressed = false;
-                case RIGHT -> rightPressed = false;
-                case D -> dPressed = false;
-                case Q -> qPressed = false;
-            }
-        });
-
-        // deplacement fluide depuis etat des touches 
-        movementTimeline = new Timeline(new KeyFrame(Duration.millis(10), e -> {
-            if (leftPressed) {
-                racketXPos1 = Math.max(0, racketXPos1 - 5); // Ajustez la vitesse ici
-            }
-            if (rightPressed) {
-                racketXPos1 = Math.min(width - racketWidth1, racketXPos1 + 5); // Ajustez la vitesse ici
-            }
-            if (qPressed) {
-                racketXPos2 = Math.max(0, racketXPos2 - 5);
-            }
-            if (dPressed) {
-                racketXPos2 = Math.min(width - racketWidth2, racketXPos2 + 5);
+                racketXPos = Math.min(width - racketWidth, racketXPos + 5); // Ajustez la vitesse ici
             }
         }));
         movementTimeline.setCycleCount(Timeline.INDEFINITE);
@@ -1102,174 +859,7 @@ public class BreakOut extends Application {
         List<Integer> listeScores = Score.ajoutScores();
         listeScores.add(score1);
         Score.sauveScores(listeScores);
-        System.out.println("Score obtenu : " + score1);
-    }
-
-    private void runMultiReseau(GraphicsContext gc, Stage stage) {
-        if (estMultijoueur) {
-            try {
-                // envoie de l'etat actu au serveur
-                envoyerEtatJeu();
-                
-                // reception etat mis a joiur au serveur 
-                String etatJeu = client.recevoirEtatJeu();
-                mettreAJourDepuisEtat(etatJeu);
-                
-                dessinerJeu(gc);
-                
-                // verif conditions de victoire/défaite
-                checkWinCondition(stage, etatMulti);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-    
-    private void envoyerEtatJeu() {
-        String etat = String.format("etatJeu:%f:%f:%f:%f:%d:%d:%d:%d",
-            racketXPos1, racketXPos2, ballXPos1, ballYPos1, score1, score2, vie1, vie2);
-        client.envoyerAction(etat, numJoueur);
-    }
-    
-
-    private void dessinerJeu(GraphicsContext gc) {
-        gc.clearRect(0, 0, width, height);
-        gc.drawImage(backgroundImage, 0, 0, width, height);
-        
-        // affichage scores
-        gc.setFill(Color.WHITE);
-        gc.setFont(Font.font(25));
-        gc.fillText("J1: " + score1, 50, height - 50);
-        gc.fillText("Vie: " + (vie1 + 1), 50, height - 100);
-        gc.fillText("J2: " + score2, width - 150, height - 50);
-        gc.fillText("Vie: " + (vie2 + 1), width - 150, height - 100);
-        
-        // dessin des raquettes
-        gc.setFill(Color.RED);
-        gc.fillRect(racketXPos1 - racketWidth1 / 2, racketYPos1 - racketHeight / 2, racketWidth1, racketHeight);
-        gc.setFill(Color.BLUE);
-        gc.fillRect(racketXPos2 - racketWidth2 / 2, racketYPos2 - racketHeight / 2, racketWidth2, racketHeight);
-        
-        // dessin de la balle 
-        gc.setFill(couleur);
-        gc.fillOval(ballXPos1, ballYPos1, ballSize, ballSize);
-        
-        // dessin des briques
-        for (int i = 0; i < brickRows; i++) {
-            for (int j = 0; j < brickCols; j++) {
-                if (bricks[i][j].getPresence()) {
-                    double brickX = j * (brickWidth + 5);
-                    double brickY = i * (brickHeight + 5);
-                    gc.drawImage(bricks[i][j].bricksImage(), brickX, brickY, brickWidth, brickHeight);
-                }
-            }
-        }
-    }
-    
-    
-
-    private void mettreAJourDepuisEtat(String etatJeu) {
-        String[] parts = etatJeu.split(":");
-        if (parts[0].equals("etatJeu")) {
-            racketXPos1 = Double.parseDouble(parts[1]);
-            racketXPos2 = Double.parseDouble(parts[2]);
-            ballXPos1 = Double.parseDouble(parts[3]);
-            ballYPos1 = Double.parseDouble(parts[4]);
-            score1 = Integer.parseInt(parts[5]);
-            score2 = Integer.parseInt(parts[6]);
-            vie1 = Integer.parseInt(parts[7]);
-            vie2 = Integer.parseInt(parts[8]);
-        }
-    }
-    
-
-    private void deplacerRaquette(double nouvelleX) {
-        if (numJoueur == 1) {
-            racketXPos1 = nouvelleX;
-        } else {
-            racketXPos2 = nouvelleX;
-        }
-        if (estMultijoueur) {
-            envoyerActionJoueur("deplacerRaquette:" + nouvelleX);
-        }
-    }
-
-    private void envoyerActionJoueur(String action) {
-        if (estMultijoueur) {
-            client.envoyerAction(action, numJoueur);
-        }
-    }
-
-    private void connecterAuServeur(String host, int port) {
-        try{
-            client=new Client(host, port);
-            estMultijoueur=true;
-            client.envoyerAction("demander numéro joueur",0);
-            String reponse=client.recevoirEtatJeu();
-            numJoueur=Integer.parseInt(reponse.split(":")[1]);
-        } catch(IOException e){
-            e.printStackTrace();
-        }
-    }
-
-    private void startLevelMultiReseau(String host, int port, Stage stage) {
-        try {
-            client = new Client(host, port);
-            estMultijoueur = true;
-            
-            niveau = 0; 
-            leftPressed = false;
-            rightPressed = false;
-            qPressed = false;
-            dPressed = false;
-    
-            Canvas canvas = new Canvas(width, height);
-            GraphicsContext gc = canvas.getGraphicsContext2D();
-            
-            tl = new Timeline(new KeyFrame(Duration.millis(10), e -> runMultiReseau(gc, stage)));
-            tl.setCycleCount(Timeline.INDEFINITE);
-            
-            Scene gameScene = new Scene(new StackPane(canvas));
-            
-            gameScene.setOnKeyPressed(e -> {
-                switch (e.getCode()) {
-                    case LEFT -> leftPressed = true;
-                    case RIGHT -> rightPressed = true;
-                    case D -> dPressed = true;
-                    case Q -> qPressed = true;
-                }
-            });
-            
-            gameScene.setOnKeyReleased(e -> {
-                switch (e.getCode()) {
-                    case LEFT -> leftPressed = false;
-                    case RIGHT -> rightPressed = false;
-                    case D -> dPressed = false;
-                    case Q -> qPressed = false;
-                }
-            });
-    
-            Label chronoLabel = new Label();
-            chronoLabel.setFont(Font.font(25));
-            chronoLabel.setTextFill(Color.WHITE);
-            chronoLabel.setLayoutX(width - 100);
-            chronoLabel.setLayoutY(height - 50);
-            startChronometer(chronoLabel);
-    
-            stage.setWidth(width);
-            stage.setHeight(height);
-            stage.setTitle("Breakout - Multijoueur en réseau");
-            stage.setScene(gameScene);
-            
-            bricks = listeNiv.getNiveaux(niveau).getBricks();
-            
-            stage.show();
-            tl.play();
-            
-            gameStarted = true;
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        System.out.println("Score obtenu : " + score);
     }
 
     public static void main(String[] args) {
