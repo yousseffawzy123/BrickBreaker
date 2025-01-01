@@ -13,11 +13,7 @@ public class Niveaux {
     private boolean locked;
     private double speed;
 
-<<<<<<< HEAD
-    public Niveaux(int difficulte, int col, int row) {
-=======
     public Niveaux(int difficulte) {
->>>>>>> 5f5981e0658a5d4e248b67a1b30e770a24bdbf20
         this.difficulte = difficulte;
         this.bricks = new Bricks[row][col];
         this.speed = getBallSpeed(difficulte);
@@ -76,13 +72,6 @@ public class Niveaux {
     public boolean finished() {
         for (int i = 0; i < row; i++) {
             for (int j = 0; j < col; j++) {
-<<<<<<< HEAD
-                bricks[i][j] = new Bricks(rand.nextInt(difficulte / 2), true);
-            }
-        }
-        this.fond = new Image("file :/Users/melissaboukais/Desktop/projet-pro-casse-brique-2024-25/breakout/images "
-                + Integer.toString(difficulte) + ".png");
-=======
                 if (bricks[i][j].getPresence()) {
                     return false;
                 }
@@ -290,7 +279,6 @@ public class Niveaux {
             gauche++;
             droite--;
         }
->>>>>>> 5f5981e0658a5d4e248b67a1b30e770a24bdbf20
     }
 
 }

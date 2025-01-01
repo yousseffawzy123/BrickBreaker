@@ -66,7 +66,7 @@ public class Perdu {
         lostStage.show();
     }
 
-    private void applyButtonStyle(Button button) {
+    public void applyButtonStyle(Button button) {
         button.setStyle(
                 "-fx-background-color: transparent; " +
                         "-fx-text-fill: yellow; " +
