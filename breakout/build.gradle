@@ -1,6 +1,6 @@
 plugins {
-    id 'application'
-    id 'org.openjfx.javafxplugin' version '0.1.0'
+  id 'application'
+  id 'org.openjfx.javafxplugin' version '0.1.0'
 }
 
 repositories {
@@ -8,16 +8,17 @@ repositories {
 }
 
 dependencies {
-    testImplementation(platform('org.junit:junit-bom:5.11.1'))
-    testImplementation('org.junit.jupiter:junit-jupiter')
-    testRuntimeOnly('org.junit.platform:junit-platform-launcher')
-}
+  	testImplementation(platform('org.junit:junit-bom:5.11.1'))
+	testImplementation('org.junit.jupiter:junit-jupiter')
+	testRuntimeOnly('org.junit.platform:junit-platform-launcher')
+    implementation 'com.google.code.gson:gson:2.11.0'
+   }
 
 test {
     useJUnitPlatform()
     testLogging {
-        events "passed", "skipped", "failed"
-    }
+		events "passed", "skipped", "failed"
+	}
 }
 
 javafx {
@@ -28,5 +29,4 @@ javafx {
 application {
     mainClass = 'org.openjfx.BreakOut'
 }
-
 

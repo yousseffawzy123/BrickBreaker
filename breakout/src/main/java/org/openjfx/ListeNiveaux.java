@@ -20,4 +20,3 @@ public class ListeNiveaux {
         return listNiv.size();
     }
 }
-
