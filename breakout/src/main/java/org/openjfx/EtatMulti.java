@@ -26,12 +26,12 @@ public class EtatMulti extends Etat {
 
 
     public void verifierGagnant() { 
-//recup nom joeurs 
+        //recup nom joeurs 
         String[] players = scores.keySet().toArray(new String[0]);
         String joueur1 = players[0];
         String joueur2 = players[1];
     
-//stock dans les variable entiere 
+        //stock dans les variable entiere 
         int score1 = scores.get(joueur1);
         int score2 = scores.get(joueur2);
     
