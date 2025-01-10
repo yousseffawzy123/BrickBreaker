@@ -15,6 +15,11 @@ image: gradle:8-jdk17-alpine
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dhttps.proxyHost=194.254.199.96 -Dhttps.proxyPort=3128"
 
+stages:
+  - build
+  - test
+  - deploy
+
 before_script:
   - GRADLE_USER_HOME="$(pwd)/.gradle"
   - export GRADLE_USER_HOME
@@ -31,7 +36,7 @@ build:
 
 test:
   stage: test
-  script: gradle -p "breakout" check
+  script: gradle -p "breakout" test
   cache:
     key: "$CI_COMMIT_REF_NAME"
     policy: pull
@@ -41,5 +46,7 @@ test:
 
 deploy:
   stage: deploy
-  script: echo "Define your deployment script!"
+  script: echo "Déploiement en cours"
   environment: production
+  only:
+    - main
