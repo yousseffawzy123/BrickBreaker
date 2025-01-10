@@ -29,11 +29,4 @@ javafx {
 application {
     mainClass = 'org.openjfx.BreakOut'
 }
-<<<<<<< HEAD
-dependencies {
-    implementation 'org.openjfx:javafx-controls:XX.XX.XX'
-    // Remplace XX.XX.XX par la version que tu souhaites utiliser.
-}
-=======
 
->>>>>>> 5f5981e0658a5d4e248b67a1b30e770a24bdbf20
