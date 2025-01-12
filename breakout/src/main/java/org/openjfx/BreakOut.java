@@ -49,6 +49,7 @@ public class BreakOut extends Application {
     private static final int height = 768;
     private Image backgroundImage;
     private Scene menuScene, levelScene, settingsScene, previousScene;
+    private int numJoueur; // Player number for multiplayer
     private MediaPlayer mediaPlayer;
     private Image muteIconImage;
     private Image unmuteIconImage;
@@ -105,7 +106,6 @@ public class BreakOut extends Application {
     private Color couleur = Color.WHITE;
     private Client client;
     private boolean estMultijoueur=false;
-    private int numJoueur;
 
     public class Laser { // initalisation du laser
 
@@ -261,7 +261,7 @@ public class BreakOut extends Application {
     }
 
     private void run(GraphicsContext gc, Stage stage) {
-        // black background: TODO add better graphics using layers.
+        // black background:  add better graphics using layers.
         gc.drawImage(backgroundImage, 0, 0, width, height);
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(25));
@@ -1151,19 +1151,39 @@ public class BreakOut extends Application {
 
     private void runMultiReseau(GraphicsContext gc, Stage stage) {
         if (estMultijoueur) {
+            if (gameStarted) {
+                dessinerJeu(gc);
+            
+                if (leftPressed && racketXPos1 > 0) {
+                    deplacerRaquette(racketXPos1 - 5);
+                }
+                if (rightPressed && racketXPos1 < width - racketWidth1) {
+                    deplacerRaquette(racketXPos1 + 5);
+                }
+                if (qPressed && racketXPos2 > 0) {
+                    deplacerRaquette(racketXPos2 - 5);
+                }
+                if (dPressed && racketXPos2 < width - racketWidth2) {
+                    deplacerRaquette(racketXPos2 + 5);
+                }
+
+                //verifier les conditions de victoire
+                if (vie1 <= 0 || vie2 <= 0 || timeLeft <= 0) {
+                    tl.stop();
+                    String message = "";
+                    if (vie1 <= 0) message = "Joueur 2 gagne!";
+                    else if (vie2 <= 0) message = "Joueur 1 gagne!";
+                    else message = "Temps écoulé!";
+                    showScorePopup(stage, message);
+                }
+            }
+            
             try {
-                // Envoyez l'état actuel au serveur
+                // renvoier l'etat du jeu
                 envoyerEtatJeu();
                 
-                // Recevez l'état mis à jour du serveur
                 String etatJeu = client.recevoirEtatJeu();
                 mettreAJourDepuisEtat(etatJeu);
-                
-                // Dessinez le jeu
-                dessinerJeu(gc);
-                
-                // Vérifiez les conditions de victoire/défaite
-                checkWinCondition(stage);
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -1213,21 +1233,32 @@ public class BreakOut extends Application {
     
     
 
-    private void mettreAJourDepuisEtat(String etatJeu) {
+    public void mettreAJourDepuisEtat(String etatJeu) {
         String[] parts = etatJeu.split(":");
         if (parts[0].equals("etatJeu")) {
             racketXPos1 = Double.parseDouble(parts[1]);
             racketXPos2 = Double.parseDouble(parts[2]);
             ballXPos1 = Double.parseDouble(parts[3]);
             ballYPos1 = Double.parseDouble(parts[4]);
-            score1 = Integer.parseInt(parts[5]);
-            score2 = Integer.parseInt(parts[6]);
-            vie1 = Integer.parseInt(parts[7]);
-            vie2 = Integer.parseInt(parts[8]);
+            ballXPos2 = Double.parseDouble(parts[5]);
+            ballYPos2 = Double.parseDouble(parts[6]);
+            score1 = Integer.parseInt(parts[7]);
+            score2 = Integer.parseInt(parts[8]);
+            vie1 = Integer.parseInt(parts[9]);
+            vie2 = Integer.parseInt(parts[10]);
+            ballStrength1 = Integer.parseInt(parts[11]);
+            ballStrength2 = Integer.parseInt(parts[12]);
+            timeLeft = Integer.parseInt(parts[13]);
+            niveau = Integer.parseInt(parts[14]);
+            
+            // Update game state based on received data
+            if (!gameStarted && numJoueur > 0) {
+                gameStarted = true;
+            }
         }
     }
-    
 
+    
     private void deplacerRaquette(double nouvelleX) {
         if (numJoueur == 1) {
             racketXPos1 = nouvelleX;
@@ -1319,5 +1350,13 @@ public class BreakOut extends Application {
 
     public static void main(String[] args) {
         launch(args);
+    }
+    
+    public void setGameStarted(boolean gameStarted) {
+        this.gameStarted = gameStarted;
+    }
+
+    public void setNumJoueur(int numJoueur) {
+        this.numJoueur = numJoueur;
     }
 }

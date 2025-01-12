@@ -7,7 +7,7 @@ import java.util.List;
 
 public class Serveur {
     private ServerSocket serverSocket;
-    private List<ClientHandler> clients = new ArrayList<>();
+    private List<ServeurClientHandler> clients = new ArrayList<>();
     private Niveaux niveauActuel;
     private int scoreJ1 = 0;
     private int scoreJ2 = 0;
@@ -21,7 +21,7 @@ public class Serveur {
         while (true) {
             try {
                 Socket clientSocket = serverSocket.accept();
-                ClientHandler clientHandler = new ClientHandler(clientSocket, this);
+                ServeurClientHandler clientHandler = new ServeurClientHandler(clientSocket, this);
                 clients.add(clientHandler);
                 new Thread(clientHandler).start();
             } catch (IOException e) {
@@ -31,7 +31,7 @@ public class Serveur {
     }
 
     public void diffuser(String message) {
-        for (ClientHandler client : clients) {
+        for (ServeurClientHandler client : clients) {
             client.envoyerMessage(message);
         }
     }
@@ -44,13 +44,13 @@ public class Serveur {
     }
 }
 
-class ClientHandler implements Runnable {
+class ServeurClientHandler implements Runnable {
     private Socket socket;
     private Serveur serveur;
     private BufferedReader in;
     private PrintWriter out;
 
-    public ClientHandler(Socket socket, Serveur serveur) {
+    public ServeurClientHandler(Socket socket, Serveur serveur) {
         this.socket = socket;
         this.serveur = serveur;
     }

@@ -1,0 +1,333 @@
+package org.openjfx;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import javafx.application.Platform;
+import javafx.scene.canvas.GraphicsContext;
+
+public class BreakOutServer {
+    private ServerSocket serverSocket;
+    private List<ClientHandler> clients = new ArrayList<>();
+    private static final int width = 1024;
+    private static final int height = 768;
+    private final int brickRows = 8;
+    private final int brickCols = 12;
+    private final double brickWidth = 80;
+    private final double brickHeight = 20;
+    private Bricks[][] bricks;
+    private boolean gameStarted = false;
+    private int timeLeft = 300;
+    private Random random = new Random();
+    private int niveau;
+    private ListeNiveaux listeNiv = new ListeNiveaux();
+    private double racketWidth = 100;
+    private int ballSize = 10;
+    private int racketWidthInit = 50;
+
+    int racketWidth1 = racketWidthInit; // largeur raquette J1
+    private int racketWidth2 = racketWidthInit; // largeur raquette J2
+    private int racketHeight = 10;
+    private double racketXPos1 = width / 2;
+    private double racketXPos2 = width / 2;
+    private double racketYPos1 = height - 40;
+    private double racketYPos2 = height - 40;
+    private double ballXPos1 = width / 2;
+    private double ballXPos2 = width / 2;
+    private double ballYPos1 = height / 2;
+    private double ballYPos2 = height / 2;
+    private double ballXSpeed1 = 1;
+    private double ballYSpeed1 = 1;
+    private double ballXSpeed2 = 1;
+    private double ballYSpeed2 = 1;
+    private int score1 = 0;
+    private int score2 = 0;
+    private int vie1 = 3;
+    private int vie2 = 3;
+    private int ballStrength1 = 1;
+    private int ballStrength2 = 1;
+
+    public BreakOutServer(int port) throws IOException {
+        try {
+            System.out.println("Tentative de démarrage du serveur sur le port " + port);
+            serverSocket = new ServerSocket(port);
+            clients = new ArrayList<>();
+            System.out.println("ServerSocket créé avec succès");
+            
+            // Initialize basic game state
+            bricks = new Bricks[brickRows][brickCols];
+            niveau = random.nextInt(10);
+            System.out.println("État initial du jeu configuré");
+            
+            System.out.println("Serveur démarré avec succès sur le port " + port);
+        } catch (IOException e) {
+            System.err.println("Erreur lors de l'initialisation du serveur: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    private void initializeGame() {
+        ballXSpeed1 = -(listeNiv.getNiveaux(niveau).getSpeed());
+        ballYSpeed1 = listeNiv.getNiveaux(niveau).getSpeed();
+        ballXSpeed2 = listeNiv.getNiveaux(niveau).getSpeed();
+        ballYSpeed2 = listeNiv.getNiveaux(niveau).getSpeed();
+        resetPositions();
+        listeNiv.getNiveaux(niveau).genereBricks();
+    }
+
+    private void resetPositions() {
+        ballXPos1 = width / 2;
+        ballYPos1 = height / 2;
+        ballXPos2 = width / 2;
+        ballYPos2 = height / 2;
+        racketXPos1 = width / 2;
+        racketYPos1 = height - 40;
+        racketXPos2 = width / 2;
+        racketYPos2 = height - 40;
+        vie1 = 3;
+        vie2 = 3;
+        ballStrength1 = 1;
+        ballStrength2 = 1;
+        score1 = 0;
+        score2 = 0;
+        timeLeft = 300;
+    }
+
+    public void start() {
+        System.out.println("Démarrage de la boucle d'acceptation des clients...");
+        new Thread(() -> {
+            while (true) {
+                try {
+                    System.out.println("En attente de connexions clients...");
+                    Socket socket = serverSocket.accept();
+                    System.out.println("Nouveau client connecté depuis " + socket.getInetAddress());
+                    
+                    ClientHandler clientHandler = new ClientHandler(socket, this);
+                    synchronized (clients) {
+                        if (clients.size() < 2) {
+                            clients.add(clientHandler);
+                            int playerNumber = clients.size();
+                            System.out.println("Client accepté comme joueur " + playerNumber);
+                            clientHandler.sendMessage("PLAYER_NUMBER:" + playerNumber);
+                            clientHandler.setPlayerNumber(playerNumber);
+                            new Thread(clientHandler).start();
+                        } else {
+                            System.out.println("Client rejeté - nombre maximum de joueurs atteint");
+                            socket.close();
+                        }
+                    }
+                } catch (IOException e) {
+                    System.err.println("Erreur lors de l'acceptation d'un client: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            }
+        }).start();
+    }
+
+    private void updateBall(GraphicsContext gc, int playerNum) {
+        double ballXPos = (playerNum == 1) ? ballXPos1 : ballXPos2;
+        double ballYPos = (playerNum == 1) ? ballYPos1 : ballYPos2;
+        double ballXSpeed = (playerNum == 1) ? ballXSpeed1 : ballXSpeed2;
+        double ballYSpeed = (playerNum == 1) ? ballYSpeed1 : ballYSpeed2;
+        int vie = (playerNum == 1) ? vie1 : vie2;
+
+        ballXPos += ballXSpeed;
+        ballYPos += ballYSpeed;
+
+        // Gestion des collisions avec les murs
+        if (ballXPos <= 0 || ballXPos >= width - ballSize) {
+            ballXSpeed = -ballXSpeed;
+        }
+        if (ballYPos <= 0) {
+            ballYSpeed = -ballYSpeed;
+        }
+
+        // Gestion des collisions avec les raquettes
+        double racketXPos = (playerNum == 1) ? racketXPos1 : racketXPos2;
+        double racketYPos = (playerNum == 1) ? racketYPos1 : racketYPos2;
+        double racketWidth = (playerNum == 1) ? racketWidth1 : racketWidth2;
+        if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
+                ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
+                ballXPos <= racketXPos + racketWidth / 2) {
+
+            ballYSpeed = -ballYSpeed; // Rebond de la balle
+        }
+
+        if (ballYPos > height) {
+            if (vie >= 0) { // remets une balle s'il reste des vies
+                ballXPos = racketXPos;
+                ballYPos = racketYPos - 20;
+                ballYSpeed = -ballYSpeed; // faire redémarrer la balle sur la raquette
+                vie--;
+            }
+        }
+
+        // Mise à jour des positions
+        if (playerNum == 1) {
+            ballXPos1 = ballXPos;
+            ballYPos1 = ballYPos;
+            ballXSpeed1 = ballXSpeed;
+            ballYSpeed1 = ballYSpeed;
+            vie1 = vie;
+        } else {
+            ballXPos2 = ballXPos;
+            ballYPos2 = ballYPos;
+            ballXSpeed2 = ballXSpeed;
+            ballYSpeed2 = ballYSpeed;
+            vie2 = vie;
+        }
+    }
+    
+    public synchronized void broadcastGameState() {
+        String gameState = String.format("etatJeu:%f:%f:%f:%f:%f:%f:%d:%d:%d:%d:%d:%d:%d:%d",
+            racketXPos1, racketXPos2,
+            ballXPos1, ballYPos1,
+            ballXPos2, ballYPos2,
+            score1, score2,
+            vie1, vie2,
+            ballStrength1, ballStrength2,
+            timeLeft, niveau);
+        broadcast(gameState);
+    }
+
+    private void broadcastGameStart() {
+        broadcast("start:game");
+        // Initialiser les positions
+        resetPositions();
+    }
+
+    private synchronized void broadcast(String message) {
+        List<ClientHandler> disconnectedClients = new ArrayList<>();
+        for (ClientHandler client : clients) {
+            if (!client.sendMessage(message)) {
+                disconnectedClients.add(client);
+            }
+        }
+        clients.removeAll(disconnectedClients);
+    }
+
+    private void updateGame(int playerNum, String action) {
+        double racketXPos = (playerNum == 1) ? racketXPos1 : racketXPos2;
+        
+        switch (action) {
+            case "LEFT":
+                racketXPos = Math.max(racketXPos - 20, 0);
+                break;
+            case "RIGHT":
+                racketXPos = Math.min(racketXPos + 20, width - ((playerNum == 1) ? racketWidth1 : racketWidth2));
+                break;
+        }
+        
+        if (playerNum == 1) {
+            racketXPos1 = racketXPos;
+        } else {
+            racketXPos2 = racketXPos;
+        }
+    }
+
+    class ClientHandler implements Runnable {
+        private Socket socket;
+        private BreakOutServer server;
+        private PrintWriter out;
+        private BufferedReader in;
+        private boolean isConnected = true;
+        private int playerNumber;
+
+        public ClientHandler(Socket socket, BreakOutServer server) {
+            this.socket = socket;
+            this.server = server;
+            try {
+                out = new PrintWriter(socket.getOutputStream(), true);
+                in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            } catch (IOException e) {
+                System.err.println("Erreur lors de l'initialisation des flux pour le client : " + e.getMessage());
+                isConnected = false;
+            }
+        }
+
+        @Override
+        public void run() {
+            try {
+                String message;
+                while (isConnected && (message = in.readLine()) != null) {
+                    handleClientMessage(message);
+                }
+            } catch (IOException e) {
+                System.err.println("Erreur de communication avec le client : " + e.getMessage());
+            } finally {
+                disconnect();
+            }
+        }
+
+        private void handleClientMessage(String message) {
+            if (message.startsWith("action:")) {
+                String[] parts = message.split(":");
+                String action = parts[1];
+                int playerNum = Integer.parseInt(parts[2]);
+                
+                if (action.equals("ready")) {
+                    System.out.println("Joueur " + playerNum + " est prêt");
+                    if (clients.size() == 2) {
+                        gameStarted = true;
+                        broadcastGameStart();
+                        System.out.println("Démarrage de la partie");
+                    }
+                } else {
+                    server.updateGame(playerNum, action);
+                }
+                broadcastGameState();
+            }
+        }
+
+        public boolean sendMessage(String message) {
+            if (!isConnected || out == null) {
+                return false;
+            }
+            try {
+                out.println(message);
+                return !out.checkError();
+            } catch (Exception e) {
+                System.err.println("Erreur lors de l'envoi du message : " + e.getMessage());
+                return false;
+            }
+        }
+
+        public void setPlayerNumber(int number) {
+            this.playerNumber = number;
+        }
+
+        private void disconnect() {
+            isConnected = false;
+            try {
+                if (in != null) in.close();
+                if (out != null) out.close();
+                if (socket != null) socket.close();
+            } catch (IOException e) {
+                System.err.println("Erreur lors de la déconnexion : " + e.getMessage());
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        try {
+            // Initialize JavaFX Platform
+            Platform.startup(() -> {});
+            
+            System.out.println("Démarrage du serveur BreakOut...");
+            BreakOutServer server = new BreakOutServer(12345);
+            System.out.println("Serveur créé, démarrage du service...");
+            server.start();
+            System.out.println("Serveur démarré et en attente de connexions");
+        } catch (Exception e) {
+            System.err.println("Erreur fatale lors du démarrage du serveur:");
+            e.printStackTrace();
+            System.exit(1);
+        }
+    }
+}
