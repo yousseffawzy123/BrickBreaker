@@ -101,6 +101,7 @@ public class BreakOutServer {
 
     public void start() {
         System.out.println("Démarrage de la boucle d'acceptation des clients...");
+
         new Thread(() -> {
             while (true) {
                 try {
@@ -128,62 +129,65 @@ public class BreakOutServer {
                 }
             }
         }).start();
-    }
 
-    private void updateBall(GraphicsContext gc, int playerNum) {
-        double ballXPos = (playerNum == 1) ? ballXPos1 : ballXPos2;
-        double ballYPos = (playerNum == 1) ? ballYPos1 : ballYPos2;
-        double ballXSpeed = (playerNum == 1) ? ballXSpeed1 : ballXSpeed2;
-        double ballYSpeed = (playerNum == 1) ? ballYSpeed1 : ballYSpeed2;
-        int vie = (playerNum == 1) ? vie1 : vie2;
+        // etat du jeu
 
-        ballXPos += ballXSpeed;
-        ballYPos += ballYSpeed;
-
-        // Gestion des collisions avec les murs
-        if (ballXPos <= 0 || ballXPos >= width - ballSize) {
-            ballXSpeed = -ballXSpeed;
-        }
-        if (ballYPos <= 0) {
-            ballYSpeed = -ballYSpeed;
-        }
-
-        // Gestion des collisions avec les raquettes
-        double racketXPos = (playerNum == 1) ? racketXPos1 : racketXPos2;
-        double racketYPos = (playerNum == 1) ? racketYPos1 : racketYPos2;
-        double racketWidth = (playerNum == 1) ? racketWidth1 : racketWidth2;
-        if (ballYPos + ballSize >= racketYPos - racketHeight / 2 &&
-                ballXPos + ballSize >= racketXPos - racketWidth / 2 &&
-                ballXPos <= racketXPos + racketWidth / 2) {
-
-            ballYSpeed = -ballYSpeed; // Rebond de la balle
-        }
-
-        if (ballYPos > height) {
-            if (vie >= 0) { // remets une balle s'il reste des vies
-                ballXPos = racketXPos;
-                ballYPos = racketYPos - 20;
-                ballYSpeed = -ballYSpeed; // faire redémarrer la balle sur la raquette
-                vie--;
+        new Thread(() -> {
+            while (true) {
+                if (gameStarted && clients.size() == 2) {
+                    // mise a jour des positions des balls
+                    updateGameState();
+                    broadcastGameState();
+                }
+                try {
+                    Thread.sleep(16); // ~60 FPS
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
             }
+        }).start();
+    }
+
+    private void updateGameState() {
+        // balle 1
+        ballXPos1 += ballXSpeed1;
+        ballYPos1 += ballYSpeed1;
+
+        //collision mur balle 1
+        if (ballXPos1 <= 0 || ballXPos1 >= width - ballSize) {
+            ballXSpeed1 = -ballXSpeed1;
+        }
+        if (ballYPos1 <= 0) {
+            ballYSpeed1 = -ballYSpeed1;
         }
 
-        // Mise à jour des positions
-        if (playerNum == 1) {
-            ballXPos1 = ballXPos;
-            ballYPos1 = ballYPos;
-            ballXSpeed1 = ballXSpeed;
-            ballYSpeed1 = ballYSpeed;
-            vie1 = vie;
-        } else {
-            ballXPos2 = ballXPos;
-            ballYPos2 = ballYPos;
-            ballXSpeed2 = ballXSpeed;
-            ballYSpeed2 = ballYSpeed;
-            vie2 = vie;
+        // collision raquette balle 1
+        if (ballYPos1 + ballSize >= racketYPos1 - racketHeight / 2 &&
+            ballXPos1 + ballSize >= racketXPos1 - racketWidth1 / 2 &&
+            ballXPos1 <= racketXPos1 + racketWidth1 / 2) {
+            ballYSpeed1 = -ballYSpeed1;
+        }
+
+        // balle 2
+        ballXPos2 += ballXSpeed2;
+        ballYPos2 += ballYSpeed2;
+
+        // collision mur balle 2
+        if (ballXPos2 <= 0 || ballXPos2 >= width - ballSize) {
+            ballXSpeed2 = -ballXSpeed2;
+        }
+        if (ballYPos2 <= 0) {
+            ballYSpeed2 = -ballYSpeed2;
+        }
+
+        // collision raquette balle 2
+        if (ballYPos2 + ballSize >= racketYPos2 - racketHeight / 2 &&
+            ballXPos2 + ballSize >= racketXPos2 - racketWidth2 / 2 &&
+            ballXPos2 <= racketXPos2 + racketWidth2 / 2) {
+            ballYSpeed2 = -ballYSpeed2;
         }
     }
-    
+
     public synchronized void broadcastGameState() {
         String gameState = String.format("etatJeu:%f:%f:%f:%f:%f:%f:%d:%d:%d:%d:%d:%d:%d:%d",
             racketXPos1, racketXPos2,
