@@ -39,7 +39,7 @@ public class EtatMulti extends Etat {
             gagnant = joueur1;
             new Gagne(gameStage).gagneMulti(gagnant, score1);
 
-                } else if (score2 > score1) {
+            } else if (score2 > score1) {
             gagnant = joueur2;
             new Gagne(gameStage).gagneMulti(gagnant, score1);
                 } else {

@@ -361,36 +361,37 @@ public class BreakOut extends Application {
         gc.drawImage(backgroundImage, 0, 0, width, height);
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(25));
-    
+
         if (gameStarted) {
-        // affichage des scores
+            // Affichage des scores
             gc.fillText("J1: " + score1, 50, height - 50);
             gc.fillText("Vie: " + (vie1 + 1), 50, height - 100);
             gc.fillText("J2: " + score2, width - 150, height - 50);
             gc.fillText("Vie: " + (vie2 + 1), width - 150, height - 100);
-    
-            // maj des scores
-            etatMulti.setScore("Joueur 1", score1);
-            etatMulti.setScore("Joueur 2", score2);
-    
-            etatMulti.verifierGagnant();
-    
-            // maj/ affichage des balles
+
+            
+            // Mise à jour et affichage des balles
             updateBall(gc, 1);
             updateBall(gc, 2);
-    
-            // affichage et gestion des briques
+
+            // Affichage et gestion des briques
             updateBricks(gc);
-    
-            // affichage des raquettes
+
+            // Affichage des raquettes
             gc.setFill(Color.RED);
             gc.fillRect(racketXPos1 - racketWidth1 / 2, racketYPos1 - racketHeight / 2, racketWidth1, racketHeight);
             gc.setFill(Color.BLUE);
             gc.fillRect(racketXPos2 - racketWidth2 / 2, racketYPos2 - racketHeight / 2, racketWidth2, racketHeight);
-    
+
+            // maj des scores
+            etatMulti.setScore("Joueur 1", score1);
+            etatMulti.setScore("Joueur 2", score2);
+            etatMulti.verifierGagnant();
+            // Vérification de la condition de victoire
             checkWinCondition(stage);
+            
         } else {
-            // ecran de demarrage
+            // Écran de démarrage
             gc.setTextAlign(TextAlignment.CENTER);
             gc.strokeText("Cliquez pour démarrer", width / 2, height / 2);
             init();
@@ -398,9 +399,6 @@ public class BreakOut extends Application {
             racketXPos1 = 160;
         }
     }
-    
-
-   
 
     private void updateBall(GraphicsContext gc, int playerNum) {
         double ballXPos = (playerNum == 1) ? ballXPos1 : ballXPos2;
@@ -513,21 +511,21 @@ public class BreakOut extends Application {
     }
 
     public void checkWinCondition(Stage stage) {
-        if (timeLeft < 0 || vie1 <= 0 || vie2 <= 0) {
-            gameStarted = false; 
-            tl.stop(); 
+        if (timeLeft < 0 || vie1 < 0 || vie2 < 0) {
+            gameStarted = false;// arreter le jeu
+            tl.stop();// arreter les timelines tl et movementTimeline pour qu'elles n'accelerent pas
             movementTimeline.stop();
-            stage.setScene(menuScene); // Revenir au menu principal
-    
-// mise a jour  des scores pour etatmulti
-            etatMulti.setScore("Joueur 1", score1);
-            etatMulti.setScore("Joueur 2", score2);
-    
-//appel de la methode qui va deliberer 
-            etatMulti.verifierGagnant();
+            stage.setScene(menuScene);// revenir au menu principal
+                
+            if (vie2 <= 0 || (timeLeft < 0 && score1 > score2)) {
+                System.out.println("Victoire du J1");
+            } else {
+                System.out.println("Victoire du J2");
+            }
         }
     }
-    
+
+  
 
     @Override
     public void start(Stage stage) {
