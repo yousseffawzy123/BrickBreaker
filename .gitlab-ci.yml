@@ -45,7 +45,7 @@ lint:
 
 test:
   stage: test
-  script: gradle -p "breakout" test
+  script: gradle -p "breakout" check
   cache:
     key: "$CI_COMMIT_REF_NAME"
     policy: pull
