@@ -3,61 +3,67 @@ package org.openjfx;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import javafx.stage.Window;
+
 import org.junit.jupiter.api.Test;
+import org.testfx.framework.junit5.Start;
+import org.testfx.util.WaitForAsyncUtils;
 import static org.junit.jupiter.api.Assertions.*;
 import javafx.scene.layout.VBox;
-
+import javafx.scene.text.Font;
 
 class TableauHighscoresTest {
 
     private Stage stage;
 
-    @BeforeEach
-    void setUp() {
-        Platform.startup(() -> {
-            stage = new Stage();
-        });
-    }
-
-    @AfterEach
-    void tearDown() {
-        Platform.runLater(() -> { // ferme la scene pares chaque test
-            if (stage != null) {
-                stage.close();
-            }
-        });
+    @Start
+    private void start(Stage stage) {
+        this.stage = stage;
     }
 
     @Test
     void testAfficheHighscores() {
         Platform.runLater(() -> {
-            TableauHighscores.afficherHighscoreMenu();
-            Scene scene = stage.getScene();
-            assertTrue(scene.lookup(".text").isVisible(), "Le titre 'HIGHSCORES' doit être visible");
-
-           
+            TableauHighscores.afficheHighscores();
+            Stage highscoreStage = getTopModalStage();
+            assertNotNull(highscoreStage, "La fenêtre des highscores devrait être ouverte");
+            Scene scene = highscoreStage.getScene();
+            assertNotNull(scene, "La scène devrait être créée");
+            assertTrue(scene.getRoot().lookup("Text") != null, "Le titre 'HIGHSCORES' devrait être visible");
         });
+        //att que la tache javafx se termine
+        WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    private Stage getTopModalStage() {
+        for (Window window : Stage.getWindows()) {
+            if (window instanceof Stage stage && stage.isShowing()
+                    && stage.getModality() == Modality.APPLICATION_MODAL) {
+                return stage;
+            }
+        }
+        return null;
     }
 
     @Test
     void testCreationPodium() {
         Platform.runLater(() -> {
-            StackPane podium = TableauHighscores.creationPodium(1, 100, null);
-            assertNotNull(podium, "le podium est bien cree");
-            assertEquals(1, podium.getChildren().size(), "doit y avoir podium ds stackpane");
+            Font policeCustom = Font
+                    .loadFont(TableauHighscores.class.getResource("/Bangers-Regular.ttf").toExternalForm(), 30);
+            StackPane podium = TableauHighscores.creationPodium(1, 100, policeCustom);
+            assertNotNull(podium, "Le podium devrait être créé");
+            assertEquals(2, podium.getChildren().size(), "Le podium devrait contenir 2 éléments (Rectangle et Text)");
         });
+        WaitForAsyncUtils.waitForFxEvents();
     }
 
     @Test
     void testAfficherHighscoreMenu() {
-        // Tester l'affichage du menu des high scores
-        Platform.runLater(() -> {
-            VBox tropheeBox = TableauHighscores.afficherHighscoreMenu();
-            assertNotNull(tropheeBox, "menu score devrait etre affiche");
-            assertTrue(tropheeBox.getChildren().size() > 0, "le bouton trophe devrait etre affiche ");
-        });
+        VBox tropheeBox = TableauHighscores.afficherHighscoreMenu();
+        assertNotNull(tropheeBox, "menu score devrait etre affiche");
+        assertTrue(tropheeBox.getChildren().size() > 0, "le bouton trophe devrait etre affiche ");
     }
+
 }
