@@ -109,6 +109,8 @@ public class BreakOut extends Application {
     private boolean estMultijoueur=false;
     private EtatMulti etatMulti;
 
+
+
     public class Laser { // initalisation du laser
 
         double laserXPos, laserYPos;
@@ -207,7 +209,6 @@ public class BreakOut extends Application {
         listeNiv.getNiveaux(niveau).genereBricks();
         lasers.clear();
         laserActive = false;
-        etatMulti = new EtatMulti(null);
     }
 
     public void bonus(int joueur) {
@@ -263,7 +264,7 @@ public class BreakOut extends Application {
     }
 
     private void run(GraphicsContext gc, Stage stage) {
-        // black background:  add better graphics using layers.
+        // fond noir : ajouter de meilleures graphiques en utilisant les couches.
         gc.drawImage(backgroundImage, 0, 0, width, height);
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(25));
@@ -387,13 +388,12 @@ public class BreakOut extends Application {
             gc.setFill(Color.BLUE);
             gc.fillRect(racketXPos2 - racketWidth2 / 2, racketYPos2 - racketHeight / 2, racketWidth2, racketHeight);
 
-            // Vérification de la condition de victoire
-            checkWinCondition(stage);
-
-            // Add these lines before checkWinCondition
+            // maj des scores
             etatMulti.setScore("Joueur 1", score1);
             etatMulti.setScore("Joueur 2", score2);
             etatMulti.verifierGagnant();
+            // Vérification de la condition de victoire
+            checkWinCondition(stage);
         } else {
             // Écran de démarrage
             gc.setTextAlign(TextAlignment.CENTER);
@@ -517,65 +517,21 @@ public class BreakOut extends Application {
     }
 
     public void checkWinCondition(Stage stage) {
-        if (timeLeft < 0 || vie1 <= 0 || vie2 <= 0) {
-            gameStarted = false; // arrete le jeu
-            tl.stop(); // arrete les timelines
+        if (timeLeft < 0 || vie1 < 0 || vie2 < 0) {
+            gameStarted = false;// arreter le jeu
+            tl.stop();// arreter les timelines tl et movementTimeline pour qu'elles n'accelerent pas
             movementTimeline.stop();
-            stage.setScene(menuScene); // reviens au niveau principal
-            
-            String winnerMessage; //message au vainceur 
+            stage.setScene(menuScene);// revenir au menu principal
+                
             if (vie2 <= 0 || (timeLeft < 0 && score1 > score2)) {
-                winnerMessage = "Victoire du J1"; // Joueur 1 gagne
+                System.out.println("Victoire du J1");
             } else {
-                winnerMessage = "Victoire du J2"; // Joueur 2 gagne
+                System.out.println("Victoire du J2");
             }
-    
-            //Methode pour faire aparraitre le message du vainceur
-            showScorePopup(stage, winnerMessage);
         }
     }
-    
-    private void showScorePopup(Stage stage, String winnerMessage) {
 
-        // Texte du gagnant
-        Text winnerText = new Text(winnerMessage);
-        winnerText.setStyle("-fx-font-size: 20; -fx-font-weight: bold;");
-        
-        // texte qui affiche les scores des deux joueurs
-        Text scoreText = new Text("Score J1: " + score1 + "\nScore J2: " + score2);
-        scoreText.setStyle("-fx-font-size: 18;");
-        
-        // Bouton pour revenir au debut
-        Button closeButton = new Button("Fermer");
-        closeButton.setOnAction(e -> {
-            stage.setScene(menuScene); // revenir au menu principale
-        });
 
-        closeButton.setStyle(
-                "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 18px; -fx-background-radius: 15;");
-        
-        StackPane popupLayout = new StackPane();
-
-        Image backgroundImage = new Image(getClass().getResource("/background.jpeg").toExternalForm());
-        BackgroundImage background = new BackgroundImage(backgroundImage,
-                                                      BackgroundRepeat.NO_REPEAT,
-                                                      BackgroundRepeat.NO_REPEAT,
-                                                      BackgroundPosition.CENTER,
-                                                      new BackgroundSize(width, height, true, true, true, true));
-    
-        popupLayout.getChildren().addAll(winnerText, scoreText, closeButton);
-        popupLayout.setBackground(new Background(background));
-
-        StackPane.setMargin(scoreText, new javafx.geometry.Insets(300, 0, 0, 0));
-        StackPane.setMargin(closeButton, new javafx.geometry.Insets(70, 0, 0, 0));
-        
- 
-        Scene scoreScene = new Scene(popupLayout,width, height);
-        
-
-        stage.setScene(scoreScene);
-        stage.show(); 
-    }
 
     @Override
     public void start(Stage stage) {
@@ -847,7 +803,7 @@ public class BreakOut extends Application {
 
         Media backgroundMusic = new Media(getClass().getResource("/background.mp3").toExternalForm());
         mediaPlayer = new MediaPlayer(backgroundMusic);
-        mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); // Loop the music
+        mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); // boucler la musique
         mediaPlayer.play();
 
         // Slider de volume
@@ -867,10 +823,10 @@ public class BreakOut extends Application {
 
             if (mediaPlayer.isMute() && newValue.intValue() > 0) {
                 mediaPlayer.setMute(false);
-                volumeIcon.setImage(unmuteIconImage); // Update the icon to unmute
+                volumeIcon.setImage(unmuteIconImage); // changer l'icone a unmute
             }
 
-            // Set the media player's volume according to the slider
+            // mettre le volume du media player en fonction de la valeur du slider
             mediaPlayer.setVolume(newValue.doubleValue() / 100);
         });
 
@@ -1159,7 +1115,7 @@ public class BreakOut extends Application {
             if (estMultijoueur && gameStarted) {
                 dessinerJeu(gc);
                 
-                // Player 1 controls
+                // Player 1 touches
                 if (numJoueur == 1) {
                     if (leftPressed && racketXPos1 > 0) {
                         deplacerRaquette(racketXPos1 - 5);
@@ -1168,7 +1124,7 @@ public class BreakOut extends Application {
                         deplacerRaquette(racketXPos1 + 5);
                     }
                 }
-                // Player 2 controls
+                // Player 2 touches
                 else if (numJoueur == 2) {
                     if (qPressed && racketXPos2 > 0) {
                         deplacerRaquette(racketXPos2 - 5);
@@ -1178,15 +1134,8 @@ public class BreakOut extends Application {
                     }
                 }
 
-                // Check victory conditions
-                if (vie1 <= 0 || vie2 <= 0 || timeLeft <= 0) {
-                    tl.stop();
-                    String message = "";
-                    if (vie1 <= 0) message = "Joueur 2 gagne!";
-                    else if (vie2 <= 0) message = "Joueur 1 gagne!";
-                    else message = "Temps écoulé!";
-                    showScorePopup(stage, message);
-                }
+                // verif condiiton de victoire
+                checkWinCondition(stage);
             }
         } catch (Exception e) {
             System.err.println("Error in runMultiReseau: " + e.getMessage());
@@ -1370,10 +1319,6 @@ public class BreakOut extends Application {
             e.printStackTrace();
         }
     }
-
-    public static void main(String[] args) {
-        launch(args);
-    }
     
     public void setGameStarted(boolean gameStarted) {
         this.gameStarted = gameStarted;
@@ -1381,5 +1326,9 @@ public class BreakOut extends Application {
 
     public void setNumJoueur(int numJoueur) {
         this.numJoueur = numJoueur;
+    }
+
+    public static void main(String[] args) {
+        launch(args);
     }
 }

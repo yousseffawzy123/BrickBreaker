@@ -17,7 +17,7 @@ public class Client {
         out = new PrintWriter(socket.getOutputStream(), true);
         in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         
-        // Start message listener thread
+        // Démarrer le thread de réception des messages
         messageListener = new Thread(this::listenForMessages);
         messageListener.start();
     }

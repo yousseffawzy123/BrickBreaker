@@ -56,7 +56,7 @@ public class BreakOutClient {
             game.mettreAJourDepuisEtat(gameState);
         } else if (message.startsWith("PLAYER_NUMBER:")) {
             int playerNumber = Integer.parseInt(message.substring("PLAYER_NUMBER:".length()));
-            // Update player number in game
+            // mettre le numero de joueur dans le jeu
             game.setNumJoueur(playerNumber);
         } else if (message.equals("START_GAME")) {
             game.setGameStarted(true);

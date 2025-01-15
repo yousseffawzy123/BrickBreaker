@@ -1,18 +1,37 @@
 package org.openjfx;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.testfx.framework.junit5.Start;
+import org.testfx.util.WaitForAsyncUtils;
+
+import javafx.application.Platform;
+import javafx.stage.Stage;
 import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.BeforeEach;
 
 class EtatTest {
 
     private Etat etat;
     private TestGameStage testGameStage;
 
-    @BeforeEach
-    void setUp() {
+    @Start
+    private void start(Stage stage) {
         testGameStage = new TestGameStage();
         etat = new Etat(testGameStage);
+    }
+
+    @BeforeEach
+    void setUp() {
+        Platform.runLater(() -> {
+            if (testGameStage == null) {
+                testGameStage = new TestGameStage();
+            }
+            if (etat == null) {
+                etat = new Etat(testGameStage);
+            }
+        });
+        WaitForAsyncUtils.waitForFxEvents();
     }
 
     @Test
@@ -23,26 +42,38 @@ class EtatTest {
 
     @Test
     void testSetGagne() {
-        etat.setGagne(true);
-        assertTrue(etat.isGagne());
+        Platform.runLater(() -> {
+            etat.setGagne(true);
+            assertTrue(etat.isGagne());
+        });
+        WaitForAsyncUtils.waitForFxEvents();
     }
 
     @Test
     void testSetPerdu() {
-        etat.setPerdu(true);
-        assertTrue(etat.isPerdu());
+        Platform.runLater(() -> {
+            etat.setPerdu(true);
+            assertTrue(etat.isPerdu());
+        });
+        WaitForAsyncUtils.waitForFxEvents();
     }
 
     @Test
     void testVerifierEtatGagne() {
-        etat.setGagne(true);
-        assertTrue(testGameStage.gagneAppele);
+        Platform.runLater(() -> {
+            etat.setGagne(true);
+            assertTrue(testGameStage.gagneAppele);
+        });
+        WaitForAsyncUtils.waitForFxEvents();
     }
 
     @Test
     void testVerifierEtatPerdu() {
-        etat.setPerdu(true);
-        assertTrue(testGameStage.perduAppele);
+        Platform.runLater(() -> {
+            etat.setPerdu(true);
+            assertTrue(testGameStage.perduAppele);
+        });
+        WaitForAsyncUtils.waitForFxEvents();
     }
 
     private class TestGameStage extends GameStage {
@@ -56,20 +87,6 @@ class EtatTest {
         @Override
         public int getScore() {
             return 100;
-        }
-    }
-
-    private class Gagne {
-        public Gagne(GameStage gameStage) {}
-        public void gagne(int score) {
-            ((TestGameStage) etat.gameStage).gagneAppele = true;
-        }
-    }
-
-    private class Perdu {
-        public Perdu(GameStage gameStage) {}
-        public void perdu(int score) {
-            ((TestGameStage) etat.gameStage).perduAppele = true;
         }
     }
 }

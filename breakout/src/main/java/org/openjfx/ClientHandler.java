@@ -73,7 +73,7 @@ public class ClientHandler implements Runnable {
                     break;
                 }
                 
-                // Parse and handle incoming messages
+                // Traitement des messages entrants
                 if (message.startsWith("action:")) {
                     String[] parts = message.split(":");
                     if (parts.length >= 3) {

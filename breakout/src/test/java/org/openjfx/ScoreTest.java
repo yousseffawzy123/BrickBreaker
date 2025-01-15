@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class ScoreTest {
-    private static final String SCORE_FICHIER_TEST="scoresTest.json";
+    private static final String SCORE_FICHIER_TEST="scores.json";
     private File scoreFichier;
 
     @BeforeEach

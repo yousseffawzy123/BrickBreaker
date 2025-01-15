@@ -60,7 +60,7 @@ public class BreakOutServer {
             clients = new ArrayList<>();
             System.out.println("ServerSocket créé avec succès");
             
-            // Initialize basic game state
+            // Initialiser l'état de base du jeu
             bricks = new Bricks[brickRows][brickCols];
             niveau = random.nextInt(10);
             System.out.println("État initial du jeu configuré");
@@ -73,10 +73,9 @@ public class BreakOutServer {
     }
 
     private void initializeGame() {
-        // Set initial ball speeds
-        ballXSpeed1 = 3;  // Increased speed for better visibility
+        ballXSpeed1 = 3;  
         ballYSpeed1 = 3;
-        ballXSpeed2 = -3; // Second ball starts moving in opposite direction
+        ballXSpeed2 = -3; 
         ballYSpeed2 = 3;
         resetPositions();
     }
@@ -130,7 +129,7 @@ public class BreakOutServer {
             }
         }).start();
 
-        // Start game loop
+        // Démarrer la boucle de jeu
         new Thread(() -> {
             while (true) {
                 try {
@@ -150,13 +149,13 @@ public class BreakOutServer {
             return;
         }
 
-        // Update ball positions with actual speed values
+        // Mettre à jour les positions de la balle avec les valeurs de vitesse actuelles
         ballXPos1 += ballXSpeed1;
         ballYPos1 += ballYSpeed1;
         ballXPos2 += ballXSpeed2;
         ballYPos2 += ballYSpeed2;
 
-        // Check wall collisions
+        // Vérifier les collisions avec les murs
         if (ballXPos1 <= 0 || ballXPos1 >= width - ballSize) {
             ballXSpeed1 = -ballXSpeed1;
         }
@@ -171,10 +170,10 @@ public class BreakOutServer {
             ballYSpeed2 = -ballYSpeed2;
         }
 
-        // Check racket collisions
+        // Vérifier les collisions avec les raquettes
         checkRacketCollisions();
         
-        // Check if balls fall below rackets
+        // Vérifier si les balles tombent en dessous des raquettes
         if (ballYPos1 > height) {
             vie1--;
             resetBallPosition(1);
@@ -219,7 +218,7 @@ public class BreakOutServer {
     }
 
     private void broadcastGameStart() {
-        initializeGame(); // Initialize ball positions and speeds
+        initializeGame(); // Initialiser les positions et les vitesses de la balle
         for (ClientHandler client : clients) {
             client.sendMessage("START_GAME");
         }
@@ -304,7 +303,7 @@ public class BreakOutServer {
                         if (clients.size() == 2) {
                             gameStarted = true;
                             broadcastGameStart();
-                            initializeGame(); // Start ball movement
+                            initializeGame(); // Démarrer le mouvement de la balle
                             System.out.println("Démarrage de la partie");
                         }
                     } else if (action.startsWith("deplacerRaquette")) {
@@ -357,7 +356,7 @@ public class BreakOutServer {
 
     public static void main(String[] args) {
         try {
-            // Initialize JavaFX Platform
+            
             Platform.startup(() -> {});
             
             System.out.println("Démarrage du serveur BreakOut...");
