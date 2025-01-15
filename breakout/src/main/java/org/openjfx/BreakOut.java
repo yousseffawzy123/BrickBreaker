@@ -107,6 +107,7 @@ public class BreakOut extends Application {
     private Color couleur = Color.WHITE;
     private Client client;
     private boolean estMultijoueur=false;
+    private EtatMulti etatMulti;
 
     public class Laser { // initalisation du laser
 
@@ -206,7 +207,7 @@ public class BreakOut extends Application {
         listeNiv.getNiveaux(niveau).genereBricks();
         lasers.clear();
         laserActive = false;
-
+        etatMulti = new EtatMulti(null);
     }
 
     public void bonus(int joueur) {
@@ -388,6 +389,11 @@ public class BreakOut extends Application {
 
             // Vérification de la condition de victoire
             checkWinCondition(stage);
+
+            // Add these lines before checkWinCondition
+            etatMulti.setScore("Joueur 1", score1);
+            etatMulti.setScore("Joueur 2", score2);
+            etatMulti.verifierGagnant();
         } else {
             // Écran de démarrage
             gc.setTextAlign(TextAlignment.CENTER);
@@ -1127,19 +1133,17 @@ public class BreakOut extends Application {
             if (niveau > 10) {
                 niveau = 1; // ou le niveau mystere
             }
-
-            etatJeu.setGagne(true); // etat gagne , donc appel de de gag,e a partir de la classe gagne
-
+            etatJeu.setGagne(true);
         }
     }
     void verifPerdu(Stage stage) {
         if (vie1 <= 0 || timeLeft <= 0) {
             etatJeu.setPerdu(true);
             sauveScoreJeu();
-            gameStarted = false;// arreter le jeu
-            tl.stop();// arreter les timelines tl et movementTimeline pour qu'elles n'accelerent pas
+            gameStarted = false;
+            tl.stop();
             movementTimeline.stop();
-            stage.setScene(menuScene);// revenir au menu principal
+            stage.setScene(menuScene);
         }
     }
 
