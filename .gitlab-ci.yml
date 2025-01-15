@@ -17,8 +17,8 @@ variables:
 
 stages:
   - build
-  - lint
   - test
+  - lint
   - deploy
 
 before_script:
