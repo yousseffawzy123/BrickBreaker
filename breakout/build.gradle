@@ -33,7 +33,6 @@ application {
     mainClass = 'org.openjfx.BreakOut'
 }
 
-// Task to run the server
 task runServer(type: JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'org.openjfx.BreakOutServer'
@@ -44,3 +43,8 @@ task runServer(type: JavaExec) {
         '--add-opens', 'javafx.graphics/com.sun.glass.ui=ALL-UNNAMED'
     ]
 }
+
+checkstyle {
+    configFile = file("config/checkstyle/checkstyle.xml")
+}
+
