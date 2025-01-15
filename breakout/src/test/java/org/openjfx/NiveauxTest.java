@@ -20,6 +20,8 @@ class NiveauxTest {
         assertEquals(12, niveau.getBricks()[0].length);
     }
 
+    
+
     @Test
     void testGenereBricks() {
         niveau = new Niveaux(1);
