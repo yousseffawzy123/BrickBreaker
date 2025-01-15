@@ -36,7 +36,7 @@ build:
 
 test:
   stage: test
-  script: gradle -p "breakout" test
+  script: gradle -p "breakout" check
   cache:
     key: "$CI_COMMIT_REF_NAME"
     policy: pull
@@ -49,4 +49,4 @@ deploy:
   script: echo "Déploiement en cours"
   environment: production
   only:
-    - main
+    - master
