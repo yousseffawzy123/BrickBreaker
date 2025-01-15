@@ -16,7 +16,6 @@ variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dhttps.proxyHost=194.254.199.96 -Dhttps.proxyPort=3128"
 
 stages:
-  - lint
   - build
   - test
   - deploy
@@ -34,16 +33,6 @@ build:
     paths:
       - build
       - .gradle
-
-lint:
-  stage: lint
-  script:
-    - gradle -p "breakout" checkstyleMain checkstyleTest
-  artifacts:
-    paths:
-      - breakout/
-  when:
-      -never
 
 test:
   stage: test
