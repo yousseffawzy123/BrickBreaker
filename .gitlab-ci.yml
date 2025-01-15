@@ -17,6 +17,7 @@ variables:
 
 stages:
   - build
+  - lint
   - test
   - deploy
 
@@ -33,6 +34,14 @@ build:
     paths:
       - build
       - .gradle
+
+lint:
+  stage: lint
+  script:
+    - gradle -p "breakout" checkstyleMain checkstyleTest
+  artifacts:
+    paths:
+      - breakout/build/reports/checkstyle/
 
 test:
   stage: test
