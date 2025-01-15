@@ -73,12 +73,12 @@ public class BreakOutServer {
     }
 
     private void initializeGame() {
-        ballXSpeed1 = -(listeNiv.getNiveaux(niveau).getSpeed());
-        ballYSpeed1 = listeNiv.getNiveaux(niveau).getSpeed();
-        ballXSpeed2 = listeNiv.getNiveaux(niveau).getSpeed();
-        ballYSpeed2 = listeNiv.getNiveaux(niveau).getSpeed();
+        // Set initial ball speeds
+        ballXSpeed1 = 3;  // Increased speed for better visibility
+        ballYSpeed1 = 3;
+        ballXSpeed2 = -3; // Second ball starts moving in opposite direction
+        ballYSpeed2 = 3;
         resetPositions();
-        listeNiv.getNiveaux(niveau).genereBricks();
     }
 
     private void resetPositions() {
@@ -130,16 +130,13 @@ public class BreakOutServer {
             }
         }).start();
 
-        // etat du jeu
-
+        // Start game loop
         new Thread(() -> {
             while (true) {
-                if (gameStarted && clients.size() == 2) {
-                    // mise a jour des positions des balls
-                    updateGameState();
-                    broadcastGameState();
-                }
                 try {
+                    if (gameStarted && clients.size() == 2) {
+                        updateGameState();
+                    }
                     Thread.sleep(16); // ~60 FPS
                 } catch (InterruptedException e) {
                     e.printStackTrace();
@@ -149,30 +146,24 @@ public class BreakOutServer {
     }
 
     private void updateGameState() {
-        // balle 1
+        if (!gameStarted || clients.size() != 2) {
+            return;
+        }
+
+        // Update ball positions with actual speed values
         ballXPos1 += ballXSpeed1;
         ballYPos1 += ballYSpeed1;
+        ballXPos2 += ballXSpeed2;
+        ballYPos2 += ballYSpeed2;
 
-        //collision mur balle 1
+        // Check wall collisions
         if (ballXPos1 <= 0 || ballXPos1 >= width - ballSize) {
             ballXSpeed1 = -ballXSpeed1;
         }
         if (ballYPos1 <= 0) {
             ballYSpeed1 = -ballYSpeed1;
         }
-
-        // collision raquette balle 1
-        if (ballYPos1 + ballSize >= racketYPos1 - racketHeight / 2 &&
-            ballXPos1 + ballSize >= racketXPos1 - racketWidth1 / 2 &&
-            ballXPos1 <= racketXPos1 + racketWidth1 / 2) {
-            ballYSpeed1 = -ballYSpeed1;
-        }
-
-        // balle 2
-        ballXPos2 += ballXSpeed2;
-        ballYPos2 += ballYSpeed2;
-
-        // collision mur balle 2
+        
         if (ballXPos2 <= 0 || ballXPos2 >= width - ballSize) {
             ballXSpeed2 = -ballXSpeed2;
         }
@@ -180,15 +171,39 @@ public class BreakOutServer {
             ballYSpeed2 = -ballYSpeed2;
         }
 
-        // collision raquette balle 2
-        if (ballYPos2 + ballSize >= racketYPos2 - racketHeight / 2 &&
-            ballXPos2 + ballSize >= racketXPos2 - racketWidth2 / 2 &&
-            ballXPos2 <= racketXPos2 + racketWidth2 / 2) {
+        // Check racket collisions
+        checkRacketCollisions();
+        
+        // Check if balls fall below rackets
+        if (ballYPos1 > height) {
+            vie1--;
+            resetBallPosition(1);
+        }
+        if (ballYPos2 > height) {
+            vie2--;
+            resetBallPosition(2);
+        }
+
+        broadcastGameState();
+    }
+
+    private void checkRacketCollisions() {
+        // Collision avec raquette joueur 1
+        if (ballYPos1 >= racketYPos1 - ballSize && 
+            ballXPos1 >= racketXPos1 - ballSize && 
+            ballXPos1 <= racketXPos1 + racketWidth1) {
+            ballYSpeed1 = -ballYSpeed1;
+        }
+        
+        // Collision avec raquette joueur 2
+        if (ballYPos2 >= racketYPos2 - ballSize && 
+            ballXPos2 >= racketXPos2 - ballSize && 
+            ballXPos2 <= racketXPos2 + racketWidth2) {
             ballYSpeed2 = -ballYSpeed2;
         }
     }
 
-    public synchronized void broadcastGameState() {
+    private void broadcastGameState() {
         String gameState = String.format("etatJeu:%f:%f:%f:%f:%f:%f:%d:%d:%d:%d:%d:%d:%d:%d",
             racketXPos1, racketXPos2,
             ballXPos1, ballYPos1,
@@ -197,23 +212,17 @@ public class BreakOutServer {
             vie1, vie2,
             ballStrength1, ballStrength2,
             timeLeft, niveau);
-        broadcast(gameState);
+            
+        for (ClientHandler client : clients) {
+            client.sendMessage(gameState);
+        }
     }
 
     private void broadcastGameStart() {
-        broadcast("start:game");
-        // Initialiser les positions
-        resetPositions();
-    }
-
-    private synchronized void broadcast(String message) {
-        List<ClientHandler> disconnectedClients = new ArrayList<>();
+        initializeGame(); // Initialize ball positions and speeds
         for (ClientHandler client : clients) {
-            if (!client.sendMessage(message)) {
-                disconnectedClients.add(client);
-            }
+            client.sendMessage("START_GAME");
         }
-        clients.removeAll(disconnectedClients);
     }
 
     private void updateGame(int playerNum, String action) {
@@ -232,6 +241,21 @@ public class BreakOutServer {
             racketXPos1 = racketXPos;
         } else {
             racketXPos2 = racketXPos;
+        }
+        broadcastGameState();
+    }
+
+    private void resetBallPosition(int playerNum) {
+        if (playerNum == 1) {
+            ballXPos1 = width / 2;
+            ballYPos1 = height / 2;
+            ballXSpeed1 = 3;
+            ballYSpeed1 = 3;
+        } else {
+            ballXPos2 = width / 2;
+            ballYPos2 = height / 2;
+            ballXSpeed2 = -3;
+            ballYSpeed2 = 3;
         }
     }
 
@@ -272,20 +296,33 @@ public class BreakOutServer {
         private void handleClientMessage(String message) {
             if (message.startsWith("action:")) {
                 String[] parts = message.split(":");
-                String action = parts[1];
-                int playerNum = Integer.parseInt(parts[2]);
-                
-                if (action.equals("ready")) {
-                    System.out.println("Joueur " + playerNum + " est prêt");
-                    if (clients.size() == 2) {
-                        gameStarted = true;
-                        broadcastGameStart();
-                        System.out.println("Démarrage de la partie");
+                if (parts.length >= 3) {
+                    String action = parts[1];
+                    
+                    if (action.equals("ready")) {
+                        System.out.println("Joueur " + playerNumber + " est prêt");
+                        if (clients.size() == 2) {
+                            gameStarted = true;
+                            broadcastGameStart();
+                            initializeGame(); // Start ball movement
+                            System.out.println("Démarrage de la partie");
+                        }
+                    } else if (action.startsWith("deplacerRaquette")) {
+                        try {
+                            double newPos = Double.parseDouble(parts[2]);
+                            if (playerNumber == 1) {
+                                racketXPos1 = newPos;
+                            } else {
+                                racketXPos2 = newPos;
+                            }
+                            broadcastGameState();
+                        } catch (NumberFormatException e) {
+                            System.err.println("Position invalide reçue: " + parts[2]);
+                        }
+                    } else {
+                        server.updateGame(playerNumber, action);
                     }
-                } else {
-                    server.updateGame(playerNum, action);
                 }
-                broadcastGameState();
             }
         }
 

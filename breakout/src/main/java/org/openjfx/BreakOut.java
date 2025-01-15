@@ -42,6 +42,7 @@ import javafx.util.Duration;
 import javafx.scene.text.TextAlignment;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.application.Platform;
 
 public class BreakOut extends Application {
 
@@ -1150,24 +1151,30 @@ public class BreakOut extends Application {
     }
 
     private void runMultiReseau(GraphicsContext gc, Stage stage) {
-        if (estMultijoueur) {
-            if (gameStarted) {
+        try {
+            if (estMultijoueur && gameStarted) {
                 dessinerJeu(gc);
-            
-                if (leftPressed && racketXPos1 > 0) {
-                    deplacerRaquette(racketXPos1 - 5);
+                
+                // Player 1 controls
+                if (numJoueur == 1) {
+                    if (leftPressed && racketXPos1 > 0) {
+                        deplacerRaquette(racketXPos1 - 5);
+                    }
+                    if (rightPressed && racketXPos1 < width - racketWidth1) {
+                        deplacerRaquette(racketXPos1 + 5);
+                    }
                 }
-                if (rightPressed && racketXPos1 < width - racketWidth1) {
-                    deplacerRaquette(racketXPos1 + 5);
-                }
-                if (qPressed && racketXPos2 > 0) {
-                    deplacerRaquette(racketXPos2 - 5);
-                }
-                if (dPressed && racketXPos2 < width - racketWidth2) {
-                    deplacerRaquette(racketXPos2 + 5);
+                // Player 2 controls
+                else if (numJoueur == 2) {
+                    if (qPressed && racketXPos2 > 0) {
+                        deplacerRaquette(racketXPos2 - 5);
+                    }
+                    if (dPressed && racketXPos2 < width - racketWidth2) {
+                        deplacerRaquette(racketXPos2 + 5);
+                    }
                 }
 
-                //verifier les conditions de victoire
+                // Check victory conditions
                 if (vie1 <= 0 || vie2 <= 0 || timeLeft <= 0) {
                     tl.stop();
                     String message = "";
@@ -1177,16 +1184,9 @@ public class BreakOut extends Application {
                     showScorePopup(stage, message);
                 }
             }
-            
-            try {
-                // renvoier l'etat du jeu
-                envoyerEtatJeu();
-                
-                String etatJeu = client.recevoirEtatJeu();
-                mettreAJourDepuisEtat(etatJeu);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+        } catch (Exception e) {
+            System.err.println("Error in runMultiReseau: " + e.getMessage());
+            e.printStackTrace();
         }
     }
     
@@ -1215,9 +1215,11 @@ public class BreakOut extends Application {
         gc.setFill(Color.BLUE);
         gc.fillRect(racketXPos2 - racketWidth2 / 2, racketYPos2 - racketHeight / 2, racketWidth2, racketHeight);
         
-        // Dessiner la balle
-        gc.setFill(couleur);
+        // Dessiner les balles avec leurs couleurs respectives
+        gc.setFill(Color.RED);  // Balle du joueur 1
         gc.fillOval(ballXPos1, ballYPos1, ballSize, ballSize);
+        gc.setFill(Color.BLUE); // Balle du joueur 2
+        gc.fillOval(ballXPos2, ballYPos2, ballSize, ballSize);
         
         // Dessiner les briques
         for (int i = 0; i < brickRows; i++) {
@@ -1234,27 +1236,35 @@ public class BreakOut extends Application {
     
 
     public void mettreAJourDepuisEtat(String etatJeu) {
-        String[] parts = etatJeu.split(":");
-        if (parts[0].equals("etatJeu")) {
-            racketXPos1 = Double.parseDouble(parts[1]);
-            racketXPos2 = Double.parseDouble(parts[2]);
-            ballXPos1 = Double.parseDouble(parts[3]);
-            ballYPos1 = Double.parseDouble(parts[4]);
-            ballXPos2 = Double.parseDouble(parts[5]);
-            ballYPos2 = Double.parseDouble(parts[6]);
-            score1 = Integer.parseInt(parts[7]);
-            score2 = Integer.parseInt(parts[8]);
-            vie1 = Integer.parseInt(parts[9]);
-            vie2 = Integer.parseInt(parts[10]);
-            ballStrength1 = Integer.parseInt(parts[11]);
-            ballStrength2 = Integer.parseInt(parts[12]);
-            timeLeft = Integer.parseInt(parts[13]);
-            niveau = Integer.parseInt(parts[14]);
-            
-            // Update game state based on received data
-            if (!gameStarted && numJoueur > 0) {
-                gameStarted = true;
+        try {
+            if (etatJeu == null || !etatJeu.startsWith("etatJeu:")) {
+                return;
             }
+            
+            String[] parts = etatJeu.split(":");
+            if (parts.length < 15) {
+                return;
+            }
+            
+            // Synchroniser l'état du jeu avec le serveur
+            Platform.runLater(() -> {
+                racketXPos1 = Double.parseDouble(parts[1]);
+                racketXPos2 = Double.parseDouble(parts[2]);
+                ballXPos1 = Double.parseDouble(parts[3]);
+                ballYPos1 = Double.parseDouble(parts[4]);
+                ballXPos2 = Double.parseDouble(parts[5]);
+                ballYPos2 = Double.parseDouble(parts[6]);
+                score1 = Integer.parseInt(parts[7]);
+                score2 = Integer.parseInt(parts[8]);
+                vie1 = Integer.parseInt(parts[9]);
+                vie2 = Integer.parseInt(parts[10]);
+                ballStrength1 = Integer.parseInt(parts[11]);
+                ballStrength2 = Integer.parseInt(parts[12]);
+                timeLeft = Integer.parseInt(parts[13]);
+                niveau = Integer.parseInt(parts[14]);
+            });
+        } catch (Exception e) {
+            System.err.println("Erreur lors de la mise à jour de l'état: " + e.getMessage());
         }
     }
 
@@ -1277,20 +1287,20 @@ public class BreakOut extends Application {
     }
 
     private void connecterAuServeur(String host, int port) {
-        try{
-            client=new Client(host, port);
-            estMultijoueur=true;
-            client.envoyerAction("demander numéro joueur",0);
-            String reponse=client.recevoirEtatJeu();
-            numJoueur=Integer.parseInt(reponse.split(":")[1]);
-        } catch(IOException e){
+        try {
+            client = new Client(host, port, this);
+            estMultijoueur = true;
+            client.envoyerAction("demander numéro joueur", 0);
+            String reponse = client.recevoirEtatJeu();
+            numJoueur = Integer.parseInt(reponse.split(":")[1]);
+        } catch(IOException e) {
             e.printStackTrace();
         }
     }
 
     private void startLevelMultiReseau(String host, int port, Stage stage) {
         try {
-            client = new Client(host, port);
+            client = new Client(host, port, this);
             estMultijoueur = true;
             
             niveau = 0; 
@@ -1309,19 +1319,27 @@ public class BreakOut extends Application {
             
             gameScene.setOnKeyPressed(e -> {
                 switch (e.getCode()) {
-                    case LEFT -> leftPressed = true;
-                    case RIGHT -> rightPressed = true;
-                    case D -> dPressed = true;
-                    case Q -> qPressed = true;
+                    case Q -> {
+                        if (numJoueur == 1) leftPressed = true;
+                        else if (numJoueur == 2) qPressed = true;
+                    }
+                    case D -> {
+                        if (numJoueur == 1) rightPressed = true;
+                        else if (numJoueur == 2) dPressed = true;
+                    }
                 }
             });
             
             gameScene.setOnKeyReleased(e -> {
                 switch (e.getCode()) {
-                    case LEFT -> leftPressed = false;
-                    case RIGHT -> rightPressed = false;
-                    case D -> dPressed = false;
-                    case Q -> qPressed = false;
+                    case Q -> {
+                        if (numJoueur == 1) leftPressed = false;
+                        else if (numJoueur == 2) qPressed = false;
+                    }
+                    case D -> {
+                        if (numJoueur == 1) rightPressed = false;
+                        else if (numJoueur == 2) dPressed = false;
+                    }
                 }
             });
     
@@ -1340,6 +1358,7 @@ public class BreakOut extends Application {
             bricks = listeNiv.getNiveaux(niveau).getBricks();
             
             stage.show();
+            client.envoyerAction("ready", numJoueur); // Send ready signal
             tl.play();
             
             gameStarted = true;
