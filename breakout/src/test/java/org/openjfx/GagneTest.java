@@ -1,48 +1,41 @@
 package org.openjfx;
 
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
+
+import javafx.application.Platform;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+import org.testfx.util.WaitForAsyncUtils;
 
 class GagneTest {
 
-    private GameStage gameStage;
-    private Gagne gagne;
+    @Test
+    void testGagne() {
+        Platform.runLater(() -> {
+            GameStage mockGameStage = new GameStage(1, 0, 0, 1, 1, false, false);
+            Gagne gagne = new Gagne(mockGameStage);
+            gagne.gagne(100);
 
-    @BeforeEach
-    void setUp() {
-        gagne = new Gagne(gameStage); 
+            Stage winStage = getTopStage();
+            assertNotNull(winStage, "La fenêtre de victoire devrait être créée");
+            assertTrue(winStage.isShowing(), "La fenêtre de victoire devrait être affichée");
+            assertEquals("Vous avez remporté cette partie !", winStage.getTitle(),
+                    "Le titre de la fenêtre devrait être correct");
+        });
+        WaitForAsyncUtils.waitForFxEvents();
     }
 
-    @Test
-    void testGagneSceneCreation() {
-        int score = 200;
-
-        gagne.gagne(score);
-
-        StackPane winLayout = new StackPane();
-
-        // Vérification que le titre est présent
-        Label titleLabel = new Label("gagne !");
-        winLayout.getChildren().add(titleLabel);
-        assertNotNull(titleLabel, "un titre devrait etre affichee ");
-
-        Label scoreLabel = new Label("Score: " + score);
-        winLayout.getChildren().add(scoreLabel);
-        assertNotNull(scoreLabel, "score devrait etre afficher ");
-
-        Button rejouerButton = new Button("Rejouer");
-        Button niveauSuivantButton = new Button("Suivant");
-        Button sommaireButton = new Button("Sommaire");
-
-        winLayout.getChildren().addAll(rejouerButton, niveauSuivantButton, sommaireButton);
-
-        assertNotNull(rejouerButton, "Le bouton rejoeur devrait etre la");
-        assertNotNull(niveauSuivantButton, "Le bouton suivant devrait la ");
-        assertNotNull(sommaireButton, "presence du bouton sommaire ");
+    // pour obtenir la fenetre la plus recente
+    private Stage getTopStage() {
+        for (Window window : Window.getWindows()) {
+            if (window instanceof Stage) {
+                Stage stage = (Stage) window;
+                if (stage.isShowing()) {
+                    return stage;
+                }
+            }
+        }
+        return null;
     }
 }
