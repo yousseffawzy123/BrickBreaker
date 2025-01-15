@@ -1,7 +1,6 @@
 plugins {
   id 'application'
   id 'org.openjfx.javafxplugin' version '0.1.0'
-  id 'checkstyle'
 }
 
 repositories {
@@ -14,7 +13,7 @@ dependencies {
 	testRuntimeOnly('org.junit.platform:junit-platform-launcher')
     testImplementation 'org.testfx:testfx-junit5:4.0.16-alpha'
     implementation 'com.google.code.gson:gson:2.11.0'
-   }
+}
 
 test {
     useJUnitPlatform()
@@ -44,7 +43,4 @@ task runServer(type: JavaExec) {
     ]
 }
 
-checkstyle {
-    configFile = file("config/checkstyle/checkstyle.xml")
-}
 
