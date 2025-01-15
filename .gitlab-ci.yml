@@ -41,7 +41,7 @@ lint:
     - gradle -p "breakout" checkstyleMain checkstyleTest
   artifacts:
     paths:
-      - breakout/build/reports/checkstyle/
+      - breakout/
 
 test:
   stage: test
