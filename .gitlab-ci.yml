@@ -58,4 +58,4 @@ deploy:
   script: echo "Déploiement en cours"
   environment: production
   only:
-    - main
+    - master
