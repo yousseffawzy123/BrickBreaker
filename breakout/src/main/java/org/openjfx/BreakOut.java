@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import org.openjfx.BreakOut.Laser;
+
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
@@ -1113,7 +1115,61 @@ public class BreakOut extends Application {
     private void runMultiReseau(GraphicsContext gc, Stage stage) {
         try {
             if (estMultijoueur && gameStarted) {
-                dessinerJeu(gc);
+                // dessiner 
+                gc.clearRect(0, 0, width, height);
+                gc.drawImage(backgroundImage, 0, 0, width, height);
+                
+                // stats et score
+                gc.setFill(Color.WHITE);
+                gc.setFont(Font.font(25));
+                gc.fillText("J1: " + score1, 50, height - 50);
+                gc.fillText("Vie: " + vie1, 50, height - 100);
+                gc.fillText("J2: " + score2, width - 150, height - 50);
+                gc.fillText("Vie: " + vie2, width - 150, height - 100);
+                
+                // Dessiner les bricks
+                for (int i = 0; i < brickRows; i++) {
+                    for (int j = 0; j < brickCols; j++) {
+                        if (bricks[i][j].getPresence()) {
+                            double brickX = j * (brickWidth + 5);
+                            double brickY = i * (brickHeight + 5);
+                            
+                            // dessiner la brique
+                            gc.drawImage(bricks[i][j].bricksImage(), brickX, brickY, brickWidth, brickHeight);
+                            
+                            //verifier si la balle 1 touche la brique
+                            if (ballXPos1 + ballSize >= brickX &&
+                                ballXPos1 <= brickX + brickWidth &&
+                                ballYPos1 + ballSize >= brickY &&
+                                ballYPos1 <= brickY + brickHeight) {
+                                
+                                // envoyer la collision a la serveur
+                                client.envoyerAction("action:collision:1:" + i + ":" + j, numJoueur);
+                            }
+                            
+                            if (ballXPos2 + ballSize >= brickX &&
+                                ballXPos2 <= brickX + brickWidth &&
+                                ballYPos2 + ballSize >= brickY &&
+                                ballYPos2 <= brickY + brickHeight) {
+                                
+                                // envoyer la collision a la serveur
+                                client.envoyerAction("action:collision:2:" + i + ":" + j, numJoueur);
+                            }
+                        }
+                    }
+                }
+                
+                // dessiner les balles
+                gc.setFill(Color.RED);
+                gc.fillOval(ballXPos1, ballYPos1, ballSize, ballSize);
+                gc.setFill(Color.BLUE);
+                gc.fillOval(ballXPos2, ballYPos2, ballSize, ballSize);
+                
+                // dessiner les raquettes
+                gc.setFill(Color.RED);
+                gc.fillRect(racketXPos1 - racketWidth1 / 2, racketYPos1 - racketHeight / 2, racketWidth1, racketHeight);
+                gc.setFill(Color.BLUE);
+                gc.fillRect(racketXPos2 - racketWidth2 / 2, racketYPos2 - racketHeight / 2, racketWidth2, racketHeight);
                 
                 // Player 1 touches
                 if (numJoueur == 1) {
@@ -1134,12 +1190,113 @@ public class BreakOut extends Application {
                     }
                 }
 
-                // verif condiiton de victoire
-                checkWinCondition(stage);
+                // Check racket collisions
+                // Ball 1 with Racket 1
+                if (ballYPos1 + ballSize >= racketYPos1 - racketHeight / 2 &&
+                    ballXPos1 + ballSize >= racketXPos1 - racketWidth1 / 2 &&
+                    ballXPos1 <= racketXPos1 + racketWidth1 / 2) {
+                    
+                    client.envoyerAction("action:racketCollision:1", numJoueur);
+                }
+
+                // Ball 2 with Racket 2
+                if (ballYPos2 + ballSize >= racketYPos2 - racketHeight / 2 &&
+                    ballXPos2 + ballSize >= racketXPos2 - racketWidth2 / 2 &&
+                    ballXPos2 <= racketXPos2 + racketWidth2 / 2) {
+                    
+                    client.envoyerAction("action:racketCollision:2", numJoueur);
+                }
+
+                // Update ball positions
+                ballXPos1 += ballXSpeed1;
+                ballYPos1 += ballYSpeed1;
+                ballXPos2 += ballXSpeed2;
+                ballYPos2 += ballYSpeed2;
+                
+                // Check wall collisions
+                if (ballXPos1 <= 0 || ballXPos1 >= width - ballSize) {
+                    ballXSpeed1 = -ballXSpeed1;
+                }
+                if (ballYPos1 <= 0) {
+                    ballYSpeed1 = -ballYSpeed1;
+                }
+                if (ballXPos2 <= 0 || ballXPos2 >= width - ballSize) {
+                    ballXSpeed2 = -ballXSpeed2;
+                }
+                if (ballYPos2 <= 0) {
+                    ballYSpeed2 = -ballYSpeed2;
+                }
+
+                // Check brick collisions for both balls
+                for (int i = 0; i < brickRows; i++) {
+                    for (int j = 0; j < brickCols; j++) {
+                        if (bricks[i][j].getPresence()) {
+                            double brickX = j * (brickWidth + 5);
+                            double brickY = i * (brickHeight + 5);
+                            
+                            // Ball 1 collision
+                            if (ballXPos1 + ballSize >= brickX &&
+                                ballXPos1 <= brickX + brickWidth &&
+                                ballYPos1 + ballSize >= brickY &&
+                                ballYPos1 <= brickY + brickHeight) {
+                                
+                                ballYSpeed1 *= -1; 
+                                
+                                if (bricks[i][j].getColor() != 5) { 
+                                    if (bricks[i][j].getColor() - ballStrength1 <= 0) {
+                                        bricks[i][j].setPresence(false);
+                                        brickCassePlayer.seek(brickCassePlayer.getStartTime());
+                                        brickCassePlayer.play();
+                                        if (bricks[i][j].getBonus()) {
+                                            bonus(1);
+                                        }
+                                        score1 += 10;
+                                    } else {
+                                        bricks[i][j].setColor(bricks[i][j].getColor() - ballStrength1);
+                                    }
+                                    client.envoyerAction("brickHit:" + i + ":" + j + ":1:" + score1, numJoueur);
+                                }
+                            }
+                            
+                            // Ball 2 collision
+                            if (ballXPos2 + ballSize >= brickX &&
+                                ballXPos2 <= brickX + brickWidth &&
+                                ballYPos2 + ballSize >= brickY &&
+                                ballYPos2 <= brickY + brickHeight) {
+                                
+                                ballYSpeed2 *= -1;
+                                if (bricks[i][j].getColor() != 5) {
+                                    if (bricks[i][j].getColor() - ballStrength2 <= 0) {
+                                        bricks[i][j].setPresence(false);
+                                        brickCassePlayer.seek(brickCassePlayer.getStartTime());
+                                        brickCassePlayer.play();
+                                        if (bricks[i][j].getBonus()) {
+                                            bonus(2);
+                                        }
+                                        score2 += 10;
+                                    } else {
+                                        bricks[i][j].setColor(bricks[i][j].getColor() - ballStrength2);
+                                    }
+                                    client.envoyerAction("brickHit:" + i + ":" + j + ":2:" + score2, numJoueur);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Send updated game state to server
+                envoyerEtatJeu();
             }
         } catch (Exception e) {
             System.err.println("Error in runMultiReseau: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    public void updateBrickState(int row, int col, int color, boolean presence) {
+        if (row >= 0 && row < brickRows && col >= 0 && col < brickCols) {
+            bricks[row][col].setColor(color);
+            bricks[row][col].setPresence(presence);
         }
     }
     
@@ -1148,6 +1305,7 @@ public class BreakOut extends Application {
             racketXPos1, racketXPos2, ballXPos1, ballYPos1, score1, score2, vie1, vie2);
         client.envoyerAction(etat, numJoueur);
     }
+
     
 
     private void dessinerJeu(GraphicsContext gc) {
@@ -1188,37 +1346,28 @@ public class BreakOut extends Application {
     
     
 
-    public void mettreAJourDepuisEtat(String etatJeu) {
-        try {
-            if (etatJeu == null || !etatJeu.startsWith("etatJeu:")) {
-                return;
-            }
-            
-            String[] parts = etatJeu.split(":");
-            if (parts.length < 15) {
-                return;
-            }
-            
-            // Synchroniser l'état du jeu avec le serveur
-            Platform.runLater(() -> {
-                racketXPos1 = Double.parseDouble(parts[1]);
-                racketXPos2 = Double.parseDouble(parts[2]);
-                ballXPos1 = Double.parseDouble(parts[3]);
-                ballYPos1 = Double.parseDouble(parts[4]);
-                ballXPos2 = Double.parseDouble(parts[5]);
-                ballYPos2 = Double.parseDouble(parts[6]);
-                score1 = Integer.parseInt(parts[7]);
-                score2 = Integer.parseInt(parts[8]);
-                vie1 = Integer.parseInt(parts[9]);
-                vie2 = Integer.parseInt(parts[10]);
-                ballStrength1 = Integer.parseInt(parts[11]);
-                ballStrength2 = Integer.parseInt(parts[12]);
-                timeLeft = Integer.parseInt(parts[13]);
-                niveau = Integer.parseInt(parts[14]);
-            });
-        } catch (Exception e) {
-            System.err.println("Erreur lors de la mise à jour de l'état: " + e.getMessage());
-        }
+    public void mettreAJourDepuisEtat(double racketX1, double racketX2, 
+                                     double ballX1, double ballY1, 
+                                     double ballX2, double ballY2,
+                                     int score1, int score2,
+                                     int vie1, int vie2,
+                                     int ballStrength1, int ballStrength2,
+                                     int timeLeft, int niveau) {
+        // Mettre a jour toutes les variables d'etat du jeu
+        this.racketXPos1 = racketX1;
+        this.racketXPos2 = racketX2;
+        this.ballXPos1 = ballX1;
+        this.ballYPos1 = ballY1;
+        this.ballXPos2 = ballX2;
+        this.ballYPos2 = ballY2;
+        this.score1 = score1;
+        this.score2 = score2;
+        this.vie1 = vie1;
+        this.vie2 = vie2;
+        this.ballStrength1 = ballStrength1;
+        this.ballStrength2 = ballStrength2;
+        this.timeLeft = timeLeft;
+        this.niveau = niveau;
     }
 
     
@@ -1262,6 +1411,13 @@ public class BreakOut extends Application {
             qPressed = false;
             dPressed = false;
     
+            bricks = new Bricks[brickRows][brickCols];
+            for (int i = 0; i < brickRows; i++) {
+                for (int j = 0; j < brickCols; j++) {
+                    bricks[i][j] = new Bricks(0, true);
+                }
+            }
+
             Canvas canvas = new Canvas(width, height);
             GraphicsContext gc = canvas.getGraphicsContext2D();
             

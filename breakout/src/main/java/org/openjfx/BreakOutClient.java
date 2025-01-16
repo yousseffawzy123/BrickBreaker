@@ -1,102 +1,101 @@
 package org.openjfx;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.net.Socket;
+import java.io.*;
+import java.net.*;
+import javafx.application.Platform;
 
 public class BreakOutClient {
-    private String serverAddress;
-    private int port;
+    private Socket socket;
     private PrintWriter out;
     private BufferedReader in;
+    private Thread messageListener;
     private BreakOut game;
-    private Socket socket;
-    private boolean isConnected = false;
 
-    public BreakOutClient(String serverAddress, int port, BreakOut game) {
-        this.serverAddress = serverAddress;
-        this.port = port;
+    public BreakOutClient(String host, int port, BreakOut game) throws IOException {
         this.game = game;
-        connectToServer();
+        socket = new Socket(host, port);
+        out = new PrintWriter(socket.getOutputStream(), true);
+        in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        
+        // Démarrer le thread de réception des messages
+        messageListener = new Thread(this::listenForMessages);
+        messageListener.start();
     }
-
-    private void connectToServer() {
+    
+    private void listenForMessages() {
         try {
-            socket = new Socket(serverAddress, port);
-            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            out = new PrintWriter(socket.getOutputStream(), true);
-            isConnected = true;
-            System.out.println("Connexion réussie au serveur.");
-            listenForMessages();
+            while (!socket.isClosed()) {
+                String message = in.readLine();
+                if (message == null) break;
+                
+                System.out.println("Received message: " + message); // Debug log
+                
+                Platform.runLater(() -> handleMessage(message));
+            }
         } catch (IOException e) {
-            System.err.println("Erreur de connexion au serveur : " + e.getMessage());
             e.printStackTrace();
         }
     }
-
-    public void listenForMessages() {
-        new Thread(() -> {
+    
+    private void handleMessage(String message) {
+        if (game != null && message != null) {
             try {
-                String message;
-                while (isConnected && (message = in.readLine()) != null) {
-                    handleServerMessage(message);
-                }
-            } catch (IOException e) {
-                System.err.println("Erreur lors de la réception du message : " + e.getMessage());
-                disconnect();
-            }
-        }).start();
-    }
+                if (message.startsWith("etatJeu:")) {
+                    String[] parts = message.split(":");
+                    if (parts.length >= 15) {  // Make sure we have all components
+                        double racketX1 = Double.parseDouble(parts[1]);
+                        double racketX2 = Double.parseDouble(parts[2]);
+                        double ballX1 = Double.parseDouble(parts[3]);
+                        double ballY1 = Double.parseDouble(parts[4]);
+                        double ballX2 = Double.parseDouble(parts[5]);
+                        double ballY2 = Double.parseDouble(parts[6]);
+                        int score1 = Integer.parseInt(parts[7]);
+                        int score2 = Integer.parseInt(parts[8]);
+                        int vie1 = Integer.parseInt(parts[9]);
+                        int vie2 = Integer.parseInt(parts[10]);
+                        int ballStrength1 = Integer.parseInt(parts[11]);
+                        int ballStrength2 = Integer.parseInt(parts[12]);
+                        int timeLeft = Integer.parseInt(parts[13]);
+                        int niveau = Integer.parseInt(parts[14]);
 
-    private void handleServerMessage(String message) {
-        if (message.startsWith("GAME_STATE:")) {
-            String gameState = message.substring("GAME_STATE:".length());
-            game.mettreAJourDepuisEtat(gameState);
-        } else if (message.startsWith("PLAYER_NUMBER:")) {
-            int playerNumber = Integer.parseInt(message.substring("PLAYER_NUMBER:".length()));
-            // mettre le numero de joueur dans le jeu
-            game.setNumJoueur(playerNumber);
-        } else if (message.equals("START_GAME")) {
-            game.setGameStarted(true);
+                        game.mettreAJourDepuisEtat(racketX1, racketX2, 
+                                                 ballX1, ballY1, 
+                                                 ballX2, ballY2,
+                                                 score1, score2,
+                                                 vie1, vie2,
+                                                 ballStrength1, ballStrength2,
+                                                 timeLeft, niveau);
+                    }
+                } else if (message.startsWith("PLAYER_NUMBER:")) {
+                    String[] parts = message.split(":");
+                    if (parts.length >= 2) {
+                        int num = Integer.parseInt(parts[1]);
+                        game.setNumJoueur(num);
+                    }
+                } else if (message.equals("START_GAME")) {
+                    game.setGameStarted(true);
+                }
+            } catch (Exception e) {
+                System.err.println("Error handling message: " + message);
+                e.printStackTrace();
+            }
         }
     }
 
-    public void sendGameState(String gameState) {
-        send("GAME_STATE:" + gameState);
-    }
-
-    public void sendPlayerAction(String action) {
-        send("ACTION:" + action);
-    }
-
-    public void send(String message) {
-        if (isConnected && out != null) {
-            out.println(message);
+    public void envoyerAction(String action, int playerNumber) {
+        if (socket != null && !socket.isClosed()) {
+            out.println("action:" + action + ":" + playerNumber);
             out.flush();
         }
     }
 
-    public void disconnect() {
-        isConnected = false;
-        try {
-            if (in != null) in.close();
-            if (out != null) out.close();
-            if (socket != null) socket.close();
-        } catch (IOException e) {
-            System.err.println("Erreur lors de la déconnexion : " + e.getMessage());
+    public String recevoirEtatJeu() throws IOException {
+        return in.readLine();
+    }
+
+    public void fermer() throws IOException {
+        if (socket != null) {
+            socket.close();
         }
-    }
-
-    public boolean isConnected() {
-        return isConnected;
-    }
-
-    public static void main(String[] args) {
-        String serverAddress = "127.0.0.1";
-        int port = 12345;
-        BreakOut game = new BreakOut();
-        BreakOutClient client = new BreakOutClient(serverAddress, port, game);
     }
 }

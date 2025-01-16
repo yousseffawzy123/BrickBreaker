@@ -1,0 +1,375 @@
+>>>>POUR LE BREAKOUT 
+
+start(Stage stage)  
+   methode principale qui dmr l'application et configure les scenes du jeu.
+
+ setupMenuScene(Stage stage)  
+   configure la scene du menu principal, y compris l'arriere-plan et les controles necessaires.
+
+init()  
+   initialise les parametres du jeu, y compris les positions des balles, des raquettes et des scores.
+
+ bonus(int joueur)  
+   gere les bonus aleatoires qui peuvent etre appliques au joueur specifie, comme ajouter du temps, des vies ou augmenter la taille de la raquette.
+
+ startChronometer(Label chronoLabel) 
+   Demarre un chrono qui met a jour le label affichant le temps restant dans le jeu.
+
+ updateChrono(Label chronoLabel)
+   met a jour l'affichage du temps restant sur le label fourni.
+
+ run(GraphicsContext gc, Stage stage)  
+   gere le rendu graphique du jeu, y compris l'affichage des scores, des vies et des objets en jeu (balles, raquettes, briques).
+
+ runMulti(GraphicsContext gc, Stage stage)
+   gere le rendu graphique pour le mode multijoueur, affichant les scores et les elements specifiques aux deux joueurs.
+
+ updateBall(GraphicsContext gc, int playerNum)  
+   Met a jour la position de la balle pour le joueur specifie et gere les collisions avec les murs et les raquettes.
+
+ updateBricks(GraphicsContext gc)  
+   maj affichae des briques sur ecran et verifie les collisions avec les balles.
+
+ checkBallBrickCollision(int playerNum, double brickX, double brickY, int i, int j)`  
+    verif si la balle du joueur specifie entre en collision avec une brique donnee et gere la logique associee (destruction de la brique mise a jour du score).
+
+ checkWinCondition(Stage stage) 
+    verif si une condition de victoire ou de defaite est atteinte et met a jour l'etat du jeu en consequence.
+
+ activeLaser(int joueur)
+    Active le tir d'un laser pour le joueur specifie pendant une duree determinee.
+
+ la classe interne laser 
+     un laser tire par un joueur, avec des methodes pour deplacer et dessiner le laser ainsi que verifier les collisions avec les briques.
+
+>>>>POUR La CLASSE BRICKS.JAVA
+ Bricks(int colorLevel, boolean isPresent)
+    Constructeur qui initialise une nouvelle brique avec un niveau de couleur et un état de présence.
+
+ boolean getPresence()
+Retourne si la brique est actuellement présente.
+
+ void setPresence(boolean isPresent)
+deifnira si la brique est présente ou non.
+
+int getColor()
+    retour couleur de la brqiue 
+
+void setColor(int colorLevel)
+    va poser la vouleur de la brique
+
+Image bricksImage()
+renvoie l'image correspondant au niveau de couleur de la brique.
+
+boolean getBonus()
+renvoie etat  bonus associé à cette brique.
+
+>>>>POUR CLIENT.JAVA
+classe utlise pour le multijoueur reseau
+
+ Client(String host, int port)
+    Constructeur qui initialise une connexion socket au serveur spécifié par l'hôte et le port.
+
+void envoyerAction(String action, int joueur)
+    Envoie une action au serveur en formatant un message avec l'action et le numéro du joueur.
+
+String recevoirEtatJeu()
+    Lit et retourne l'état actuel du jeu envoyé par le serveur.
+
+void fermer()
+    Ferme la connexion socket au serveur.
+
+>>> POUR ETAT.java 
+Etat(GameStage gameStage)
+    Constructeur qui initialise l'état du jeu avec une référence à l'objet GameStage, en définissant les états de victoire et de perte à false et le score à 0.
+
+boolean isGagne()
+    Retourne l'état de victoire actuel.
+
+void setGagne(boolean gagne)
+defini l'état de victoire et appelle la méthode verifierEtat() pour vérifier si le jeu est gagné.
+
+boolean isPerdu()
+renvoie l'état de perte actuel.
+
+void setPerdu(boolean perdu)
+denfi l'état de perte et appelle la méthode verifierEtat() pour vérifier si le jeu est perdu.
+
+void verifierEtat()
+Vérifie si le jeu est gagné ou perdu et appelle les méthodes appropriées pour gérer ces états.
+
+>>>> EtatMulti.java 
+
+ setUp()
+    Initialise une nouvelle instance de EtatMulti avant chaque test, garantissant un état propre pour les tests.
+
+testSetScoreAndGetScore()
+verif que les scores peuvent être définis pour chaque joueur et que ces scores peuvent être récupérés correctement.
+
+testVerifierGagnantJoueur1Gagne()
+test la logique de détermination du gagnant en s'assurant que lorsque le joueur 1 a un score supérieur, il est correctement identifié comme gagnant.
+
+testVerifierGagnantJoueur2Gagne()
+Vérifie que lorsque le joueur 2 a un score supérieur, il est correctement désigné comme gagnant.
+
+testVerifierGagnantEgalite()
+confirme que lorsque les deux joueurs ont des scores égaux, aucun gagnant n'est désigné (le gagnant doit être null).
+
+testGetScores()
+verif que les scores des joueurs sont stockés et récupérés correctement dans la map, en s'assurant que la taille et les valeurs des scores sont correctes.
+
+>>> Gagne.java
+
+Cette classe gère l'affichage de l'écran de victoire dans le jeu, proposant des options comme recommencer la partie, passer au niveau suivant ou retourner au sommaire.
+
+ Gagne(GameStage gameStage)
+
+ Constructeur qui initialise la classe avec une instance de GameStage pour interagir avec l'état du jeu.
+gameStage : L'instance de la classe GameStage qui contrôle l'état du jeu.
+
+gagne(int score)
+
+Affiche l'écran de victoire avec le score du joueur, avec des boutons permettant de rejouer, de passer au niveau suivant ou de retourner au sommaire.
+
+ gagneMulti(String nom, int score)
+ Affiche l'écran de victoire pour un joueur multi-joueurs avec son nom et son score. Propose les mêmes options que gagne.
+
+gagneEgal(int score)
+ Affiche un message de victoire en cas d'égalité avec le score. Permet de rejouer, passer au niveau suivant ou retourner au sommaire.
+
+ Applique un style CSS aux boutons pour les rendre visuellement attractifs.
+
+ Le bouton sur lequel appliquer le style.
+
+>>>>>>GameStage : Classe pour gérer l'état du jeu
+GameStage(int currentLevel, int ballXPos, int ballYPos, int ballXSpeed, int ballYSpeed, boolean isPaused, boolean gameStarted)
+    Initialise un nouvel état de jeu avec des paramètres définissant le niveau, la position et la vitesse de la balle, ainsi que l'état de pause et de démarrage du jeu.
+
+ restartGame()
+Redémarre le jeu avec les paramètres du niveau actuel, réinitialise le score et remet la balle à sa position initiale. Le jeu n'est plus en pause et commence.
+
+ getBallSpeed(int level)
+    Retourne la vitesse de la balle en fonction du niveau.
+
+setGameStarted(boolean b)
+    Modifie l'état du jeu pour le démarrer ou l'arrêter. Paramètre b : true pour démarrer, false pour arrêter.
+
+setCurrentLevel(int a)
+Modifie le niveau actuel du jeu. Paramètre a : niveau à définir.
+
+ getScore()
+Retourne le score actuel du joueur.
+
+ getCurrentLevel()
+Retourne le niveau actuel du jeu.
+
+ getBallXPos()
+Retourne la position X actuelle de la balle.
+
+ getBallYPos()
+Retourne la position Y actuelle de la balle.
+
+ getBallXSpeed()
+Retourne la vitesse X actuelle de la balle.
+
+ getBallYSpeed()
+Retourne la vitesse Y actuelle de la balle.
+
+ getTimeLeft()
+Retourne le temps restant dans le jeu.
+
+ SetisPaused(boolean b)
+Met le jeu en pause ou le reprend. Paramètre b : true pour mettre en pause, false pour reprendre.
+
+isGameStarted()
+Retourne true si le jeu a démarré, false sinon.
+
+>>>> POUR LISTENIVEAUX  
+ListeNiveaux()
+Constructeur de la classe qui initialise une liste de 10 niveaux. Chaque niveau est représenté par un objet de la classe Niveaux.
+
+getNiveaux(int niv)
+Retourne l'objet Niveaux correspondant à l'indice donné niv. L'indice est basé sur zéro, donc niv = 0 correspond au premier niveau.
+
+getSize()
+Retourne la taille de la liste des niveaux, c'est-à-dire le nombre total de niveaux.
+
+>>> NIVEAUX 
+Cette classe est utilisée pour créer et gérer les différents niveaux de jeu,
+ ajustant la disposition des briques et la vitesse de la balle en fonction du niveau de difficulté.
+ Niveaux : Classe représentant un niveau de jeu
+Niveaux(int difficulte)
+Constructeur qui initialise le niveau en fonction de la difficulté. Le tableau de briques est généré selon la difficulté et la vitesse de la balle est définie en fonction du niveau.
+
+genereBricks()
+Génère un tableau de briques en fonction du niveau de difficulté. Chaque difficulté utilise une méthode spécifique pour disposer les briques.
+
+getBricks()
+Retourne le tableau des briques de type Bricks[][] du niveau.
+
+unlocked()
+Déclenche l'état de verrouillage du niveau.
+
+getLocked()
+Retourne l'état de verrouillage du niveau, indiquant s'il est verrouillé ou non.
+
+finished()
+Vérifie si le niveau est terminé, c'est-à-dire si toutes les briques ont été détruites.
+
+getBallSpeed(int level)
+Retourne la vitesse de la balle en fonction de la difficulté du niveau, avec des valeurs spécifiques selon le niveau.
+
+getSpeed()
+Retourne la vitesse de la balle pour ce niveau spécifique.
+
+genereNiv1()
+genere un tableau de briques pour le niveau 1, en plaçant des briques à toutes les positions.
+
+genereNiv2()
+genere un tableau de briques pour le niveau 2, avec des briques à des positions spécifiques, selon un motif basé sur les indices des lignes et colonnes.
+
+genereNiv3()
+genere un tableau de briques pour le niveau 3, où des briques sont placées dans les positions de colonnes paires.
+
+genereNiv4()
+genere un tableau de briques pour le niveau 4, en plaçant des briques sur les lignes paires.
+
+genereNiv5()
+genere un tableau de briques pour le niveau 5, avec des briques formant un motif croissant et décroissant autour du centre.
+
+genereNiv6()
+genere un tableau de briques pour le niveau 6, avec un motif qui commence au centre et s'étend symétriquement.
+
+genereniv8()
+genere un tableau de briques pour le niveau 8, avec des briques formant une structure symétrique autour du centre.
+
+genereNiv7()
+genere un tableau de briques pour le niveau 7, avec des briques présentes sur tout le niveau, mais certaines zones restent vides en fonction de la position.
+
+
+>>>> PERDU.java
+Perdu(GameStage gameStage)
+Constructeur qui initialise la classe Perdu avec un objet GameStage. Sert à gérer la logique de la fenêtre de fin de partie.
+
+perdu(int score)
+Affiche la fenêtre de fin de partie avec le score du joueur et propose des boutons pour recommencer ou accéder au sommaire.
+
+applyButtonStyle(Button button)
+Applique un style personnalisé (couleur de fond, bordure, taille de texte) au bouton passé en paramètre.
+
+>>>> Score.java 
+ajoutScores()
+Lit le fichier JSON contenant les scores enregistrés et retourne une liste des scores sous forme d'entiers. Si le fichier n'existe pas, renvoie une liste vide.
+
+sauveScores(List<Integer> scores)
+Sauvegarde la liste des scores dans un fichier JSON. Si le fichier n'existe pas, il est créé.
+
+
+>>>> SERVEUR.java
+Serveur(int port)
+Initialise un serveur à l'adresse et au port spécifiés. Crée un objet Niveaux pour gérer les niveaux du jeu.
+
+demarrer()
+Démarre le serveur, accepte les connexions des clients, et gère chaque client dans un thread séparé.
+
+diffuser(String message)
+Envoie un message à tous les clients connectés au serveur.
+
+mettreAJourEtatJeu(String action, int joueur)
+Met à jour l'état du jeu en fonction de l'action d'un joueur et diffuse cette information à tous les clients.
+
+ClientHandler.run()
+Gère la communication avec un client spécifique , lecture des messages et mise à jour de l'état du jeu en fonction des actions.
+
+ClientHandler.envoyerMessage(String message)
+Envoie un message au client associé à ce handler
+
+>>>> TABLEAU HIGHSCORE.JAVA 
+afficheHighscores()
+Affiche le tableau des meilleurs scores dans une nouvelle fenêtre avec un fond personnalisé, un podium, et un bouton pour supprimer les scores.
+
+creationPodium(int pos, int score, Font policeCustom)
+cree un élément graphique représentant un podium pour un score donné, avec des couleurs spécifiques pour chaque position.
+
+afficherHighscoreMenu()
+Affiche un bouton avec une icône de trophée qui, lorsqu'on clique dessus, affiche le tableau des meilleurs scores.
+
+>>>> POUR CLIENT.JAVA
+Client(String host, int port)
+    Constructeur qui initialise une connexion socket au serveur spécifié par l'hôte et le port.
+
+void envoyerAction(String action, int joueur)
+    Envoie une action au serveur en formatant un message avec l'action et le numéro du joueur.
+
+String recevoirEtatJeu()
+    Lit et retourne l'état actuel du jeu envoyé par le serveur.
+
+void fermer()
+    Ferme la connexion socket au serveur.
+
+>>>> POUR CLIENTHANDLER.JAVA
+ClientHandler(Socket socket, BreakOutServer server)
+    Constructeur qui initialise un gestionnaire de client avec une socket et une référence au serveur.
+
+void handleClientMessage(String message)
+    Traite les messages reçus du client, en particulier les actions de jeu.
+
+boolean sendMessage(String message)
+    Envoie un message au client et retourne true si l'envoi a réussi.
+
+void setPlayerNumber(int number)
+    Définit le numéro du joueur et lui envoie cette information.
+
+void disconnect()
+    Déconnecte proprement le client en fermant tous les flux et la socket.
+
+void run()
+    Méthode principale qui gère la communication continue avec le client, traite les messages de collision et les actions des joueurs.
+
+>>>> POUR BREAKOUTCLIENT.JAVA
+BreakoutClient(String host, int port)
+    Constructeur qui initialise le client de jeu avec une connexion au serveur.
+
+void connectToServer()
+    Établit la connexion avec le serveur de jeu.
+
+void sendAction(String action)
+    Envoie une action de jeu au serveur (mouvement de raquette, collision, etc.).
+
+void processServerMessages()
+    Traite les messages reçus du serveur et met à jour l'état du jeu en conséquence.
+
+void disconnect()
+    Ferme la connexion avec le serveur.
+
+int getPlayerNumber()
+    Retourne le numéro du joueur assigné par le serveur.
+
+>>>> POUR BREAKOUTSERVER.JAVA
+BreakOutServer(int port)
+    Constructeur qui initialise le serveur sur le port spécifié.
+
+void start()
+    Démarre le serveur et commence à accepter les connexions des clients.
+
+void broadcastGameState(String state)
+    Diffuse l'état actuel du jeu à tous les clients connectés.
+
+void updateGame(int playerNumber, String action)
+    Met à jour l'état du jeu en fonction des actions des joueurs.
+
+void handleRacketCollision(int ballNum)
+    Gère les collisions entre la balle et les raquettes.
+
+void handleBrickCollision(int ballNum, int row, int col)
+    Gère les collisions entre la balle et les briques.
+
+void removeClient(ClientHandler client)
+    Retire un client de la liste des clients connectés.
+
+boolean isGameFull()
+    Vérifie si le nombre maximum de joueurs est atteint.
+
+void stopServer()
+    Arrête le serveur et ferme toutes les connexions.
+

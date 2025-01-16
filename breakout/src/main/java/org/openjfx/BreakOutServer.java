@@ -224,7 +224,7 @@ public class BreakOutServer {
         }
     }
 
-    private void updateGame(int playerNum, String action) {
+    public void updateGame(int playerNum, String action) {
         double racketXPos = (playerNum == 1) ? racketXPos1 : racketXPos2;
         
         switch (action) {
@@ -256,6 +256,94 @@ public class BreakOutServer {
             ballXSpeed2 = -3;
             ballYSpeed2 = 3;
         }
+    }
+
+    public void handleBrickCollision(int ballNum, int row, int col) {
+        if (row < 0 || row >= brickRows || col < 0 || col >= brickCols) {
+            return;
+        }
+        if (bricks[row][col].getPresence()) {
+            double ballXPos = (ballNum == 1) ? ballXPos1 : ballXPos2;
+            double ballYPos = (ballNum == 1) ? ballYPos1 : ballYPos2;
+            int ballStrength = (ballNum == 1) ? ballStrength1 : ballStrength2;
+            double brickX = col * (brickWidth + 5);
+            double brickY = row * (brickHeight + 5);
+            
+            if (ballXPos + ballSize >= brickX && ballXPos <= brickX + brickWidth && ballYPos + ballSize >= brickY &&    ballYPos <= brickY + brickHeight) {
+                if (ballNum == 1) {
+                    ballYSpeed1 = -ballYSpeed1;
+                } else {
+                    ballYSpeed2 = -ballYSpeed2;
+                }
+                
+                if (bricks[row][col].getColor() != 5) { // verifier si la brick est cassable
+                    if (bricks[row][col].getColor() - ballStrength < 0) {
+                        bricks[row][col].setPresence(false);
+                        if (bricks[row][col].getBonus()) {
+                            bonus(ballNum);
+                        }
+                        if(ballNum == 1) {
+                            score1 += 10;
+                        }else {
+                            score2 += 10;
+                        }
+
+                    }else{
+                        bricks[row][col].setColor(bricks[row][col].getColor() - ballStrength);
+    
+                    }
+                }
+                broadcastGameState();
+                
+            }
+        }
+            
+
+     
+    }
+
+    private void bonus(int joueur) {
+        int bonusrand = random.nextInt(5);
+        switch (bonusrand) {
+            case 0: // ajoute 1 min au timer
+                timeLeft += 60;
+                break;
+            case 1:// ajoute une vie
+                if (joueur == 1) {
+                    vie1++;
+                } else {
+                    vie2++;
+                }
+                break;
+            case 2:// augmente la taille de la rackette
+                if (joueur == 1) {
+                    racketWidth1 += 50;
+                } else {
+                    racketWidth2 += 50;
+                }
+                break;
+            case 3:// augmente la force de la balle
+                if (joueur == 1) {
+                    ballStrength1++;
+                } else {
+                    ballStrength2++;
+                }
+                break;
+            case 4: // laser bonus (not implemented in server version)
+                break;
+        }
+    }
+
+    public void handleRacketCollision(int ballNum) {
+        // Reverse ball vertical direction on racket hit
+        if (ballNum == 1) {
+            ballYSpeed1 = -ballYSpeed1;
+        } else {
+            ballYSpeed2 = -ballYSpeed2;
+        }
+        
+        // Broadcast updated game state
+        broadcastGameState();
     }
 
     class ClientHandler implements Runnable {

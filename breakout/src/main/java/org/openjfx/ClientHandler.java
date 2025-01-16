@@ -26,7 +26,7 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    @Override
+
     
 
     private void handleClientMessage(String message) {
@@ -73,13 +73,37 @@ public class ClientHandler implements Runnable {
                     break;
                 }
                 
-                // Traitement des messages entrants
+                // Gestion de toutes les actions 
                 if (message.startsWith("action:")) {
                     String[] parts = message.split(":");
                     if (parts.length >= 3) {
-                        String action = parts[1];
-                        int playerNum = Integer.parseInt(parts[2]);
-                        server.updateGame(playerNum, action);
+                        String actionType = parts[1];
+                        
+                        switch (actionType) {
+                            case "racketCollision":
+                                if (parts.length >= 3) {
+                                    int ballNum = Integer.parseInt(parts[2]);
+                                    server.handleRacketCollision(ballNum);
+                                }
+                                break;
+                                
+                            case "collision":
+                                if (parts.length >= 5) {
+                                    int ballNum = Integer.parseInt(parts[2]);
+                                    int row = Integer.parseInt(parts[3]);
+                                    int col = Integer.parseInt(parts[4]);
+                                    server.handleBrickCollision(ballNum, row, col);
+                                }
+                                break;
+                                
+                            default:
+                                // Gestion des actions des joueurs
+                                if (parts.length >= 3) {
+                                    int playerNum = Integer.parseInt(parts[2]);
+                                    server.updateGame(playerNum, actionType);
+                                }
+                                break;
+                        }
                     }
                 }
             }
