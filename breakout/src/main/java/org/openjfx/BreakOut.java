@@ -373,9 +373,9 @@ public class BreakOut extends Application {
         if (gameStarted) {
             // Affichage des scores
             gc.fillText("J1: " + score1, 50, height - 50);
-            gc.fillText("Vie: " + (vie1), 50, height - 100);
+            gc.fillText("Vie: " + (vie1 + 1), 50, height - 100);
             gc.fillText("J2: " + score2, width - 150, height - 50);
-            gc.fillText("Vie: " + (vie2), width - 150, height - 100);
+            gc.fillText("Vie: " + (vie2 + 1), width - 150, height - 100);
 
             // Mise à jour et affichage des balles
             updateBall(gc, 1);
@@ -390,12 +390,9 @@ public class BreakOut extends Application {
             gc.setFill(Color.BLUE);
             gc.fillRect(racketXPos2 - racketWidth2 / 2, racketYPos2 - racketHeight / 2, racketWidth2, racketHeight);
 
-            // maj des scores
-            etatMulti.setScore("Joueur 1", score1);
-            etatMulti.setScore("Joueur 2", score2);
-            etatMulti.verifierGagnant();
             // Vérification de la condition de victoire
             checkWinCondition(stage);
+
         } else {
             // Écran de démarrage
             gc.setTextAlign(TextAlignment.CENTER);
